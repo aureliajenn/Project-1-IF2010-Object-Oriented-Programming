@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include <random>
-
+#include <iostream> 
 #include "core/GameException.hpp"
 #include "core/Property.hpp"
 #include "core/Tiles.hpp"
@@ -16,6 +16,7 @@
 #include "core/card/TeleportCard.hpp"
 #include "core/player/Player.hpp"
 #include "data/ConfigReader.hpp"
+#include "data/LogEntry.hpp"
 #include "data/TransactionLogger.hpp"
 #include "logic/Auction.hpp"
 #include "logic/InputMediator.hpp"
@@ -171,16 +172,29 @@ void Game::moveCurrentPlayer() {
  
   if (p->isInJail()) { 
         p->incrementJailTurns(); 
-
+        std::cout << "name: " << p->getName() << " : " <<  p->getJailTurns() << std::endl; 
+        std::cout << "DEBUG: increment jail turns" << std::endl; 
         if (p->getJailTurns() >= 3) { 
-            p -= this->jailFine_; 
-            p->releaseFromJail(); 
+            std::cout << "DEBUG: release from jail" << std::endl; 
+            // p -= this->jailFine_; 
+            //
+            if (p->canAfford(jailFine_)) { 
+                // p-=jailFine_; 
+                p->operator-=(jailFine_);
+                p->releaseFromJail(); 
+            }else{ 
+                bank_.handleBankruptcy(*p, nullptr); 
+                data::TransactionLogger::get().log(turnCount_, p->getName(), data::LogAction::BANKRUPTCY, "blblablablal"); 
+            } 
+            return; 
             // this->moveCurrentPlayer(); 
+            //
         } 
     } 
-  if (p->isInJail()){ 
-      return; 
-  } 
+  // if (p->isInJail()){ 
+  //     return; 
+  //
+  // } 
 
   int steps = lastDiceRoll_.first + lastDiceRoll_.second;
   int boardSize = board_.getTileCount();
