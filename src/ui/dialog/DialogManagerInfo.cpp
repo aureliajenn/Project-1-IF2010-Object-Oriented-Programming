@@ -9,7 +9,6 @@
 #include "ui/component/Style.hpp"
 #include "ui/component/Widgets.hpp"
 #include "ui/dialog/DialogManager.hpp"
-#include "ui/dialog/DialogManagerInternal.hpp"
 
 namespace ui {
 
@@ -19,9 +18,9 @@ void DialogManager::showDeed(const core::Property& property) {
   auto overlay = buildModalOverlay(
       {layout::dialog::modalWidth, layout::dialog::modalHeight});
   Panel* dialog = static_cast<Panel*>(overlay->getChild("dialog"));
+  const sf::Vector2f d = dialog->position();
 
   addTitleBand(*dialog, "SERTIFIKAT PROPERTI", layout::dialog::modalWidth);
-    addCloseButton(*dialog, true, &done);
 
   const sf::Vector2f deedOrigin{
       layout::dialog::padding,
@@ -43,7 +42,8 @@ void DialogManager::showDeed(const core::Property& property) {
                  VerticalAlign::Middle, {0, 0}, false, typography::logBody));
 
   dialog->addChild(std::make_unique<Button>(
-      "TUTUP", font_, sf::Vector2f{layout::dialog::padding, buttonY},
+      "TUTUP", font_,
+      sf::Vector2f{d.x + layout::dialog::padding, d.y + buttonY},
       sf::Vector2f{layout::dialog::modalWidth - 2.0f * layout::dialog::padding,
                    layout::dialog::buttonHeight},
       closeStyle, [&done]() { done = true; }));
@@ -57,10 +57,10 @@ void DialogManager::showOwnedProperties(const core::Player& player) {
   auto overlay = buildModalOverlay(
       {layout::dialog::modalWidth, layout::dialog::modalHeight});
   Panel* dialog = static_cast<Panel*>(overlay->getChild("dialog"));
+  const sf::Vector2f d = dialog->position();
 
   addTitleBand(*dialog, "PROPERTI: " + player.getName(),
                layout::dialog::modalWidth);
-    addCloseButton(*dialog, true, &done);
 
   const auto& properties = player.getOwnedProperties();
   const LabelStyle rowStyle(
@@ -74,9 +74,8 @@ void DialogManager::showOwnedProperties(const core::Player& player) {
   for (const core::Property* property : properties) {
     if (!property) continue;
     dialog->addChild(std::make_unique<Label>(
-        property->getName() + "   " +
-            dialog_detail::formatMoney(property->getPrice()),
-        font_, sf::Vector2f{0, y},
+        property->getName() + "   " + formatMoney(property->getPrice()), font_,
+        sf::Vector2f{d.x, d.y + y},
         sf::Vector2f{layout::dialog::modalWidth, rowHeight}, rowStyle));
     y += rowHeight + layout::dialog::rowGap * 0.5f;
   }
@@ -84,7 +83,8 @@ void DialogManager::showOwnedProperties(const core::Player& player) {
   if (properties.empty()) {
     dialog->addChild(std::make_unique<Label>(
         "Tidak ada properti.", font_,
-        sf::Vector2f{0, layout::dialog::titleHeight + layout::dialog::padding},
+        sf::Vector2f{
+            d.x, d.y + layout::dialog::titleHeight + layout::dialog::padding},
         sf::Vector2f{layout::dialog::modalWidth, layout::dialog::buttonHeight},
         rowStyle));
   }
@@ -100,7 +100,8 @@ void DialogManager::showOwnedProperties(const core::Player& player) {
                  VerticalAlign::Middle, {0, 0}, false, typography::logBody));
 
   dialog->addChild(std::make_unique<Button>(
-      "TUTUP", font_, sf::Vector2f{layout::dialog::padding, buttonY},
+      "TUTUP", font_,
+      sf::Vector2f{d.x + layout::dialog::padding, d.y + buttonY},
       sf::Vector2f{layout::dialog::modalWidth - 2.0f * layout::dialog::padding,
                    layout::dialog::buttonHeight},
       closeStyle, [&done]() { done = true; }));
@@ -115,9 +116,9 @@ void DialogManager::showBankruptcy(const core::Player& player) {
       {layout::dialog::modalWidth, layout::dialog::modalHeight * 0.45f});
   Panel* dialog = static_cast<Panel*>(overlay->getChild("dialog"));
   const float modalHeight = layout::dialog::modalHeight * 0.45f;
+  const sf::Vector2f d = dialog->position();
 
   addTitleBand(*dialog, "BANGKRUT", layout::dialog::modalWidth);
-    addCloseButton(*dialog, true, &done);
 
   const LabelStyle messageStyle(
       typography::dialogBody, palette::black, typography::regular,
@@ -126,8 +127,8 @@ void DialogManager::showBankruptcy(const core::Player& player) {
 
   dialog->addChild(std::make_unique<Label>(
       player.getName() + " telah bangkrut!", font_,
-      sf::Vector2f{
-          0, layout::dialog::titleHeight + layout::dialog::padding * 0.5f},
+      sf::Vector2f{d.x, d.y + layout::dialog::titleHeight +
+                            layout::dialog::padding * 0.5f},
       sf::Vector2f{layout::dialog::modalWidth, layout::dialog::buttonHeight},
       messageStyle));
 
@@ -142,7 +143,7 @@ void DialogManager::showBankruptcy(const core::Player& player) {
                  VerticalAlign::Middle, {0, 0}, false, typography::logBody));
 
   dialog->addChild(std::make_unique<Button>(
-      "OK", font_, sf::Vector2f{layout::dialog::padding, buttonY},
+      "OK", font_, sf::Vector2f{d.x + layout::dialog::padding, d.y + buttonY},
       sf::Vector2f{layout::dialog::modalWidth - 2.0f * layout::dialog::padding,
                    layout::dialog::buttonHeight},
       okStyle, [&done]() { done = true; }));
@@ -157,13 +158,13 @@ void DialogManager::showAuctionResult(const core::Player* winner, int amount) {
       {layout::dialog::modalWidth, layout::dialog::modalHeight * 0.45f});
   Panel* dialog = static_cast<Panel*>(overlay->getChild("dialog"));
   const float modalHeight = layout::dialog::modalHeight * 0.45f;
+  const sf::Vector2f d = dialog->position();
 
   addTitleBand(*dialog, "HASIL LELANG", layout::dialog::modalWidth);
-    addCloseButton(*dialog, true, &done);
 
-  const std::string message = winner ? winner->getName() + " menang dengan " +
-                                           dialog_detail::formatMoney(amount)
-                                     : "Tidak ada pemenang.";
+  const std::string message =
+      winner ? winner->getName() + " menang dengan " + formatMoney(amount)
+             : "Tidak ada pemenang.";
 
   const LabelStyle messageStyle(
       typography::dialogBody, palette::black, typography::regular,
@@ -172,8 +173,8 @@ void DialogManager::showAuctionResult(const core::Player* winner, int amount) {
 
   dialog->addChild(std::make_unique<Label>(
       message, font_,
-      sf::Vector2f{
-          0, layout::dialog::titleHeight + layout::dialog::padding * 0.5f},
+      sf::Vector2f{d.x, d.y + layout::dialog::titleHeight +
+                            layout::dialog::padding * 0.5f},
       sf::Vector2f{layout::dialog::modalWidth, layout::dialog::buttonHeight},
       messageStyle));
 
@@ -188,12 +189,136 @@ void DialogManager::showAuctionResult(const core::Player* winner, int amount) {
                  VerticalAlign::Middle, {0, 0}, false, typography::logBody));
 
   dialog->addChild(std::make_unique<Button>(
-      "OK", font_, sf::Vector2f{layout::dialog::padding, buttonY},
+      "OK", font_, sf::Vector2f{d.x + layout::dialog::padding, d.y + buttonY},
       sf::Vector2f{layout::dialog::modalWidth - 2.0f * layout::dialog::padding,
                    layout::dialog::buttonHeight},
       okStyle, [&done]() { done = true; }));
 
   runModalLoop(*overlay, [&done]() { return done; });
+}
+
+bool DialogManager::showConfirmation(const std::string& message) {
+  bool done = false;
+  bool result = false;
+
+  const float mh = layout::dialog::modalHeight * 0.45f;
+  auto overlay = buildModalOverlay({layout::dialog::modalWidth, mh});
+  Panel* dialog = static_cast<Panel*>(overlay->getChild("dialog"));
+  const sf::Vector2f d = dialog->position();
+
+  addTitleBand(*dialog, "KONFIRMASI", layout::dialog::modalWidth);
+
+  const LabelStyle msgStyle(
+      typography::dialogBody, palette::black, typography::regular,
+      HorizontalAlign::Center, VerticalAlign::Middle,
+      {layout::dialog::padding * 0.4f, 0}, false, typography::logBody);
+
+  const float labelH = mh - layout::dialog::titleHeight -
+                       layout::dialog::buttonHeight -
+                       3.0f * layout::dialog::padding;
+  dialog->addChild(std::make_unique<Label>(
+      message, font_,
+      sf::Vector2f{d.x,
+                   d.y + layout::dialog::titleHeight + layout::dialog::padding},
+      sf::Vector2f{layout::dialog::modalWidth, labelH}, msgStyle));
+
+  const float buttonY =
+      mh - layout::dialog::buttonHeight - layout::dialog::padding;
+
+  const ButtonStyle yesStyle(
+      component::button::confirm, accent::lightGreen, accent::darkGreen,
+      component::button::disabled, sf::Color::Transparent, 0,
+      LabelStyle(typography::buttonPrimary, palette::white,
+                 typography::buttonStyle, HorizontalAlign::Center,
+                 VerticalAlign::Middle, {0, 0}, false, typography::logBody));
+
+  const ButtonStyle noStyle(
+      component::button::cancel, accent::pink, accent::darkRed,
+      component::button::disabled, sf::Color::Transparent, 0,
+      LabelStyle(typography::buttonPrimary, palette::white,
+                 typography::buttonStyle, HorizontalAlign::Center,
+                 VerticalAlign::Middle, {0, 0}, false, typography::logBody));
+
+  dialog->addChild(std::make_unique<Button>(
+      "YA", font_, sf::Vector2f{d.x + layout::dialog::padding, d.y + buttonY},
+      sf::Vector2f{buttonWidth(), layout::dialog::buttonHeight}, yesStyle,
+      [&done, &result]() {
+        result = true;
+        done = true;
+      }));
+
+  dialog->addChild(std::make_unique<Button>(
+      "TIDAK", font_,
+      sf::Vector2f{d.x + layout::dialog::padding + buttonWidth() +
+                       layout::dialog::rowGap,
+                   d.y + buttonY},
+      sf::Vector2f{buttonWidth(), layout::dialog::buttonHeight}, noStyle,
+      [&done]() { done = true; }));
+
+  runModalLoop(*overlay, [&done]() { return done; });
+  return result;
+}
+
+std::string DialogManager::promptSavePath(const std::string& defaultPath) {
+  bool done = false;
+  bool confirmed = false;
+  std::string inputText = defaultPath;
+
+  const float mh = layout::dialog::modalHeight * 0.38f;
+  auto overlay = buildModalOverlay({layout::dialog::modalWidth, mh});
+  Panel* dialog = static_cast<Panel*>(overlay->getChild("dialog"));
+  const sf::Vector2f d = dialog->position();
+
+  addTitleBand(*dialog, "SIMPAN KE", layout::dialog::modalWidth);
+
+  const float inputY =
+      layout::dialog::titleHeight + layout::dialog::padding * 0.6f;
+  const float inputH = layout::dialog::buttonHeight;
+  auto textInput = std::make_unique<TextInput>(
+      sf::Vector2f{d.x + layout::dialog::padding, d.y + inputY},
+      sf::Vector2f{layout::dialog::modalWidth - 2.0f * layout::dialog::padding,
+                   inputH},
+      font_, inputText);
+  textInput->setOnChanged(
+      [&inputText](const std::string& t) { inputText = t; });
+  dialog->addChild("path-input", std::move(textInput));
+
+  const float buttonY =
+      mh - layout::dialog::buttonHeight - layout::dialog::padding;
+
+  const ButtonStyle okStyle(
+      component::button::confirm, accent::lightGreen, accent::darkGreen,
+      component::button::disabled, sf::Color::Transparent, 0,
+      LabelStyle(typography::buttonPrimary, palette::white,
+                 typography::buttonStyle, HorizontalAlign::Center,
+                 VerticalAlign::Middle, {0, 0}, false, typography::logBody));
+
+  const ButtonStyle cancelStyle(
+      component::button::cancel, accent::pink, accent::darkRed,
+      component::button::disabled, sf::Color::Transparent, 0,
+      LabelStyle(typography::buttonPrimary, palette::white,
+                 typography::buttonStyle, HorizontalAlign::Center,
+                 VerticalAlign::Middle, {0, 0}, false, typography::logBody));
+
+  dialog->addChild(std::make_unique<Button>(
+      "SIMPAN", font_,
+      sf::Vector2f{d.x + layout::dialog::padding, d.y + buttonY},
+      sf::Vector2f{buttonWidth(), layout::dialog::buttonHeight}, okStyle,
+      [&done, &confirmed]() {
+        confirmed = true;
+        done = true;
+      }));
+
+  dialog->addChild(std::make_unique<Button>(
+      "BATAL", font_,
+      sf::Vector2f{d.x + layout::dialog::padding + buttonWidth() +
+                       layout::dialog::rowGap,
+                   d.y + buttonY},
+      sf::Vector2f{buttonWidth(), layout::dialog::buttonHeight}, cancelStyle,
+      [&done]() { done = true; }));
+
+  runModalLoop(*overlay, [&done]() { return done; });
+  return confirmed ? inputText : "";
 }
 
 }  // namespace ui

@@ -9,8 +9,9 @@ namespace core {
 
 map<int, int> Railroad::rentTable_;
 
-Railroad::Railroad(const string& name, int mortgageValue, int baseFare)
-    : Property(name, 0, mortgageValue), baseFare_(baseFare) {}
+Railroad::Railroad(const string& initial, const string& name, int mortgageValue,
+                   int baseFare)
+    : Property(initial, name, 0, mortgageValue), baseFare_(baseFare) {}
 
 void Railroad::setRentTable(const map<int, int>& table) { rentTable_ = table; }
 

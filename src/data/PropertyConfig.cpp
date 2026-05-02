@@ -36,20 +36,22 @@ core::ColorGroup PropertyConfig::colorFromString(const std::string& s) {
 std::unique_ptr<core::Tile> StreetConfig::buildTile(int position) const {
   std::vector<int> rents(rent, rent + 6);
   return std::make_unique<core::StreetTile>(
-      position, name,
-      std::make_unique<core::Street>(name, purchasePrice, mortgageValue,
+      position, code, name,
+      std::make_unique<core::Street>(code, name, purchasePrice, mortgageValue,
                                      colorFromString(color), rents,
                                      houseUpgradeCost));
 }
 
 std::unique_ptr<core::Tile> RailroadConfig::buildTile(int position) const {
   return std::make_unique<core::RailroadTile>(
-      position, name, std::make_unique<core::Railroad>(name, mortgageValue, 0));
+      position, code, name,
+      std::make_unique<core::Railroad>(code, name, mortgageValue, 0));
 }
 
 std::unique_ptr<core::Tile> UtilityConfig::buildTile(int position) const {
   return std::make_unique<core::UtilityTile>(
-      position, name, std::make_unique<core::Utility>(name, mortgageValue));
+      position, code, name,
+      std::make_unique<core::Utility>(code, name, mortgageValue));
 }
 
 }  // namespace data

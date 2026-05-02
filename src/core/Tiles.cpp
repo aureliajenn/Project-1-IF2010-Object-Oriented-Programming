@@ -5,36 +5,39 @@
 
 namespace core {
 
-Tile::Tile(int position, const std::string& name)
-    : position_(position), name_(name) {}
+Tile::Tile(int position, const std::string& initial, const std::string& name)
+    : position_(position), initial_(initial), name_(name) {}
 
 void Tile::onPassed(Player&, GameContext&) {
   // do nothing, default
 }
 
+const std::string& Tile::getInitial() const { return initial_; }
+
 std::string Tile::getName() const { return this->name_; }
 
 int Tile::getPosition() const { return position_; }
 
-ActionTile::ActionTile(int position, const std::string& name,
-                       ActionTileType actionType)
-    : Tile(position, name), actionType_(actionType) {}
+ActionTile::ActionTile(int position, const std::string& initial,
+                       const std::string& name, ActionTileType actionType)
+    : Tile(position, initial, name), actionType_(actionType) {}
 
 TileType ActionTile::getType() const { return TileType::ACTION; }
 
 ActionTileType ActionTile::getActionTileType() const { return actionType_; }
 
-SpecialTile::SpecialTile(int position, const std::string& name,
-                         SpecialTileType specialType)
-    : ActionTile(position, name, ActionTileType::SPECIAL),
+SpecialTile::SpecialTile(int position, const std::string& initial,
+                         const std::string& name, SpecialTileType specialType)
+    : ActionTile(position, initial, name, ActionTileType::SPECIAL),
       specialType_(specialType) {}
 
 SpecialTileType SpecialTile::getSpecialTileType() const { return specialType_; }
 
-PropertyTile::PropertyTile(int position, const std::string& name,
+PropertyTile::PropertyTile(int position, const std::string& initial,
+                           const std::string& name,
                            PropertyTileType propertyType,
                            std::unique_ptr<Property> property)
-    : Tile(position, name),
+    : Tile(position, initial, name),
       property_(std::move(property)),
       propertyType_(propertyType) {}
 
@@ -60,14 +63,16 @@ void PropertyTile::onLanded(Player& p, GameContext& g) {
   }
 }
 
-StreetTile::StreetTile(int position, const std::string& name,
+StreetTile::StreetTile(int position, const std::string& initial,
+                       const std::string& name,
                        std::unique_ptr<Street> property)
-    : PropertyTile(position, name, PropertyTileType::STREET,
+    : PropertyTile(position, initial, name, PropertyTileType::STREET,
                    std::move(property)) {}
 
-UtilityTile::UtilityTile(int position, const std::string& name,
+UtilityTile::UtilityTile(int position, const std::string& initial,
+                         const std::string& name,
                          std::unique_ptr<Utility> property)
-    : PropertyTile(position, name, PropertyTileType::UTILITY,
+    : PropertyTile(position, initial, name, PropertyTileType::UTILITY,
                    std::move(property)) {}
 
 void UtilityTile::onLanded(Player& p, GameContext& g) {
@@ -81,9 +86,10 @@ void UtilityTile::onLanded(Player& p, GameContext& g) {
   }
 }
 
-RailroadTile::RailroadTile(int position, const std::string& name,
+RailroadTile::RailroadTile(int position, const std::string& initial,
+                           const std::string& name,
                            std::unique_ptr<Railroad> property)
-    : PropertyTile(position, name, PropertyTileType::RAILROAD,
+    : PropertyTile(position, initial, name, PropertyTileType::RAILROAD,
                    std::move(property)) {}
 
 void RailroadTile::onLanded(Player& p, GameContext& g) {
@@ -95,8 +101,9 @@ void RailroadTile::onLanded(Player& p, GameContext& g) {
   }
 }
 
-GoTile::GoTile(int position, const std::string& name)
-    : SpecialTile(position, name, SpecialTileType::GO) {}
+GoTile::GoTile(int position, const std::string& initial,
+               const std::string& name)
+    : SpecialTile(position, initial, name, SpecialTileType::GO) {}
 
 void GoTile::onLanded(Player& p, GameContext& g) {
   // get salary added to their inventoryt
@@ -110,30 +117,34 @@ void GoTile::onPassed(Player& p, GameContext& g) {
   g.logEvent(data::LogAction::PIECE_MOVEMENT, p, g.getGoSalary());
 }
 
-FreeParkingTile::FreeParkingTile(int position, const std::string& name)
-    : SpecialTile(position, name, SpecialTileType::FREE_PARKING) {}
+FreeParkingTile::FreeParkingTile(int position, const std::string& initial,
+                                 const std::string& name)
+    : SpecialTile(position, initial, name, SpecialTileType::FREE_PARKING) {}
 
 void FreeParkingTile::onLanded(Player&, GameContext&) {
   // nothing happens here
 }
 
-JailTile::JailTile(int position, const std::string& name)
-    : SpecialTile(position, name, SpecialTileType::JAIL) {}
+JailTile::JailTile(int position, const std::string& initial,
+                   const std::string& name)
+    : SpecialTile(position, initial, name, SpecialTileType::JAIL) {}
 void JailTile::onLanded(Player&, GameContext&) {
   // just visiting
 }
 
-GoToJailTile::GoToJailTile(int position, const std::string& name)
-    : SpecialTile(position, name, SpecialTileType::GO_TO_JAIL) {}
+GoToJailTile::GoToJailTile(int position, const std::string& initial,
+                           const std::string& name)
+    : SpecialTile(position, initial, name, SpecialTileType::GO_TO_JAIL) {}
 
 void GoToJailTile::onLanded(Player& p, GameContext& g) {
   g.sendToJail(p);
   g.logEvent(data::LogAction::PIECE_MOVEMENT, p, 0);
 }
 
-TaxTile::TaxTile(int position, const std::string& name, int flatRate,
-                 int percentageRate, TaxType type)
-    : ActionTile(position, name, ActionTileType::TAX),
+TaxTile::TaxTile(int position, const std::string& initial,
+                 const std::string& name, int flatRate, int percentageRate,
+                 TaxType type)
+    : ActionTile(position, initial, name, ActionTileType::TAX),
       flatRate_(flatRate),
       percentageRate_(percentageRate),
       type_(type) {}
@@ -146,8 +157,9 @@ int TaxTile::getFlatRate() const { return flatRate_; }
 int TaxTile::getPercentageRate() const { return percentageRate_; }
 TaxType TaxTile::getTaxType() const { return type_; }
 
-FestivalTile::FestivalTile(int position, const std::string& name)
-    : ActionTile(position, name, ActionTileType::FESTIVAL) {}
+FestivalTile::FestivalTile(int position, const std::string& initial,
+                           const std::string& name)
+    : ActionTile(position, initial, name, ActionTileType::FESTIVAL) {}
 
 void FestivalTile::onLanded([[maybe_unused]] Player& p,
                             [[maybe_unused]] GameContext& g) {
@@ -155,8 +167,10 @@ void FestivalTile::onLanded([[maybe_unused]] Player& p,
   g.activateFestival(p);
 }
 
-CardTile::CardTile(int position, const std::string& name, bool isChance)
-    : ActionTile(position, name, ActionTileType::CARD), isChance_(isChance) {}
+CardTile::CardTile(int position, const std::string& initial,
+                   const std::string& name, bool isChance)
+    : ActionTile(position, initial, name, ActionTileType::CARD),
+      isChance_(isChance) {}
 
 void CardTile::onLanded(Player& p, GameContext& g) {
   if (isChance_) {

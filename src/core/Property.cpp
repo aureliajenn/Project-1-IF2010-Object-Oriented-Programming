@@ -7,7 +7,8 @@ using namespace std;
 namespace core {
 
 Property::Property()
-    : name_(""),
+    : initial_(""),
+      name_(""),
       owner_(nullptr),
       isMortgaged_(false),
       price_(0),
@@ -15,8 +16,10 @@ Property::Property()
       festMultiplier_(1),
       festDuration_(0) {}
 
-Property::Property(const string& name, int price, int mortgageValue)
-    : name_(name),
+Property::Property(const string& initial, const string& name, int price,
+                   int mortgageValue)
+    : initial_(initial),
+      name_(name),
       owner_(nullptr),
       isMortgaged_(false),
       price_(price),
@@ -51,6 +54,8 @@ Player* Property::getOwner() const { return owner_; }
 bool Property::isOwned() const { return (owner_ != nullptr); }
 
 bool Property::isMortgagedStatus() const { return isMortgaged_; }
+
+const string& Property::getInitial() const { return initial_; }
 
 const string& Property::getName() const { return name_; }
 

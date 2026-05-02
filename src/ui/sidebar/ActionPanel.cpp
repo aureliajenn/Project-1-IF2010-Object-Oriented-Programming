@@ -28,54 +28,54 @@ namespace ui {
 namespace {
 
 std::string logActionText(data::LogAction action) {
-    switch (action) {
-        case data::LogAction::DICE_ROLL:
-            return "DADU";
-        case data::LogAction::PIECE_MOVEMENT:
-            return "GERAK";
-        case data::LogAction::PROPERTY_PURCHASE:
-            return "BELI";
-        case data::LogAction::RENT_PAYMENT:
-            return "SEWA";
-        case data::LogAction::TAX_PAYMENT:
-            return "PAJAK";
-        case data::LogAction::BUILD_HOUSE:
-            return "BANGUN";
-        case data::LogAction::SALE_HOUSE:
-            return "JUAL";
-        case data::LogAction::MORTGAGE:
-            return "GADAI";
-        case data::LogAction::UNMORTGAGE:
-            return "TEBUS";
-        case data::LogAction::SPECIAL_CARD_USE:
-            return "KARTU";
-        case data::LogAction::CHANCE_CARD_DRAW:
-            return "CHANCE";
-        case data::LogAction::COMMUNITY_CARD_DRAW:
-            return "DANA";
-        case data::LogAction::AUCTION_BID:
-            return "BID";
-        case data::LogAction::AUCTION_RESULT:
-            return "LELANG";
-        case data::LogAction::FESTIVAL_ACTIVATION:
-            return "FEST";
-        case data::LogAction::BANKRUPTCY:
-            return "BANGKRUT";
-        case data::LogAction::GAME_SAVE:
-            return "SAVE";
-        case data::LogAction::GAME_LOAD:
-            return "LOAD";
-        default:
-            return "LOG";
-    }
+  switch (action) {
+    case data::LogAction::DICE_ROLL:
+      return "DADU";
+    case data::LogAction::PIECE_MOVEMENT:
+      return "GERAK";
+    case data::LogAction::PROPERTY_PURCHASE:
+      return "BELI";
+    case data::LogAction::RENT_PAYMENT:
+      return "SEWA";
+    case data::LogAction::TAX_PAYMENT:
+      return "PAJAK";
+    case data::LogAction::BUILD_HOUSE:
+      return "BANGUN";
+    case data::LogAction::SALE_HOUSE:
+      return "JUAL";
+    case data::LogAction::MORTGAGE:
+      return "GADAI";
+    case data::LogAction::UNMORTGAGE:
+      return "TEBUS";
+    case data::LogAction::SPECIAL_CARD_USE:
+      return "KARTU";
+    case data::LogAction::CHANCE_CARD_DRAW:
+      return "CHANCE";
+    case data::LogAction::COMMUNITY_CARD_DRAW:
+      return "DANA";
+    case data::LogAction::AUCTION_BID:
+      return "BID";
+    case data::LogAction::AUCTION_RESULT:
+      return "LELANG";
+    case data::LogAction::FESTIVAL_ACTIVATION:
+      return "FEST";
+    case data::LogAction::BANKRUPTCY:
+      return "BANGKRUT";
+    case data::LogAction::GAME_SAVE:
+      return "SAVE";
+    case data::LogAction::GAME_LOAD:
+      return "LOAD";
+    default:
+      return "LOG";
+  }
 }
 
 }  // namespace
 
 void ActionPanel::setGameContext(logic::Game* game,
-                                                                 DialogManager* dialogManager) {
-    game_ = game;
-    dialogManager_ = dialogManager;
+                                 DialogManager* dialogManager) {
+  game_ = game;
+  dialogManager_ = dialogManager;
 }
 
 ActionPanel::ActionPanel()
@@ -109,57 +109,57 @@ void ActionPanel::setup() {
   currentY +=
       layout::actionPanel::titleHeight + layout::actionPanel::sectionGap;
 
-    setupStatusRows(width, currentY);
+  setupStatusRows(width, currentY);
 
   setupGameActionPanel(width, currentY);
+  setupCurrentPlayerPanel(width, currentY);
   setupTileOptionPanel(width, currentY);
   setupLogPanel(width, currentY);
   setupGameOptionPanel(width, currentY);
 }
 
 void ActionPanel::setupStatusRows(float width, float& currentY) {
-    const float rowHeight = layout::actionPanel::topActionHeight * 0.9f;
-    const float valueWidth = 1.1f * size::multiplier;
-    const float titleWidth = std::max(0.0f, width - valueWidth);
+  const float rowHeight = layout::actionPanel::topActionHeight * 0.9f;
+  const float valueWidth = 1.1f * size::multiplier;
+  const float titleWidth = std::max(0.0f, width - valueWidth);
 
-    const LabelStyle leftStyle(
-            typography::buttonSecondary, palette::black, typography::titleStyle,
-            HorizontalAlign::Left, VerticalAlign::Middle,
-            {layout::actionPanel::innerPadding, layout::actionPanel::textPaddingY},
-            false, typography::logBody);
-    const LabelStyle rightStyle(
-            typography::buttonPrimary, palette::black, typography::titleStyle,
-            HorizontalAlign::Center, VerticalAlign::Middle,
-            {layout::actionPanel::innerPadding, layout::actionPanel::textPaddingY},
-            false, typography::logBody);
+  const LabelStyle leftStyle(
+      typography::buttonSecondary, palette::black, typography::titleStyle,
+      HorizontalAlign::Left, VerticalAlign::Middle,
+      {layout::actionPanel::innerPadding, layout::actionPanel::textPaddingY},
+      false, typography::logBody);
+  const LabelStyle rightStyle(
+      typography::buttonPrimary, palette::black, typography::titleStyle,
+      HorizontalAlign::Center, VerticalAlign::Middle,
+      {layout::actionPanel::innerPadding, layout::actionPanel::textPaddingY},
+      false, typography::logBody);
 
-    auto addRow = [&](const std::string& title, Label** outValue) {
-        auto panel = std::make_unique<Panel>(
-                sf::Vector2f(layout::actionPanel::outerPadding, currentY),
-                sf::Vector2f(width, rowHeight),
-                PanelStyle(palette::white, palette::darkGrey,
-                                     layout::actionPanel::borderThickness));
+  auto addRow = [&](const std::string& title, Label** outValue) {
+    auto panel = std::make_unique<Panel>(
+        sf::Vector2f(layout::actionPanel::outerPadding, currentY),
+        sf::Vector2f(width, rowHeight),
+        PanelStyle(palette::white, palette::darkGrey,
+                   layout::actionPanel::borderThickness));
 
-        panel->addChild(std::make_unique<Label>(
-                title, font_,
-                sf::Vector2f(layout::actionPanel::outerPadding, currentY),
-                sf::Vector2f(titleWidth, rowHeight), leftStyle));
+    panel->addChild(std::make_unique<Label>(
+        title, font_, sf::Vector2f(layout::actionPanel::outerPadding, currentY),
+        sf::Vector2f(titleWidth, rowHeight), leftStyle));
 
-        auto valueLabel = std::make_unique<Label>(
-                "-", font_,
-                sf::Vector2f(layout::actionPanel::outerPadding + titleWidth, currentY),
-                sf::Vector2f(valueWidth, rowHeight), rightStyle);
-        *outValue = valueLabel.get();
-        panel->addChild(std::move(valueLabel));
+    auto valueLabel = std::make_unique<Label>(
+        "-", font_,
+        sf::Vector2f(layout::actionPanel::outerPadding + titleWidth, currentY),
+        sf::Vector2f(valueWidth, rowHeight), rightStyle);
+    *outValue = valueLabel.get();
+    panel->addChild(std::move(valueLabel));
 
-        addChild(std::move(panel));
-        currentY += rowHeight + layout::actionPanel::rowGap;
-    };
+    addChild(std::move(panel));
+    currentY += rowHeight + layout::actionPanel::rowGap;
+  };
 
-    addRow("TURN", &turnValueLabel_);
-    addRow("DADU", &diceValueLabel_);
+  addRow("GILIRAN", &turnValueLabel_);
+  addRow("DADU", &diceValueLabel_);
 
-    currentY += layout::actionPanel::sectionGap - layout::actionPanel::rowGap;
+  currentY += layout::actionPanel::sectionGap - layout::actionPanel::rowGap;
 }
 
 void ActionPanel::setupGameActionPanel(float width, float& currentY) {
@@ -193,44 +193,87 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
         layout::actionPanel::topActionHeight + layout::actionPanel::rowGap;
   };
 
-    addTopButton("Lanjutkan | Lempar Dadu", nextTurnStyle, [this]() {
-        if (game_ == nullptr) return;
-        try {
-            game_->rollDice();
-            game_->moveCurrentPlayer();
-        } catch (...) {
-        }
+  addTopButton("Lanjutkan | Lempar Dadu", nextTurnStyle, [this]() {
+    if (game_ == nullptr) return;
+    try {
+      game_->rollDice();
+      game_->moveCurrentPlayer();
+    } catch (...) {
+    }
   });
 
-    addTopButton("Lanjutkan | Atur Dadu", setDiceStyle, [this]() {
-        if (game_ == nullptr || dialogManager_ == nullptr) return;
-        const auto [d1, d2] = dialogManager_->promptDiceOverride();
-        try {
-            game_->setDice(d1, d2);
-            game_->moveCurrentPlayer();
-        } catch (...) {
-        }
+  addTopButton("Lanjutkan | Atur Dadu", setDiceStyle, [this]() {
+    if (game_ == nullptr || dialogManager_ == nullptr) return;
+    const auto [d1, d2] = dialogManager_->promptDiceOverride();
+    try {
+      game_->setDice(d1, d2);
+      game_->moveCurrentPlayer();
+    } catch (...) {
+    }
   });
 
-    addTopButton("Gunakan Kartu", useCardStyle, [this]() {
-        if (game_ == nullptr || dialogManager_ == nullptr) return;
-        core::Player* current = game_->getCurrentPlayer();
-        if (current == nullptr) return;
+  addTopButton("Gunakan Kartu", useCardStyle, [this]() {
+    if (game_ == nullptr || dialogManager_ == nullptr) return;
+    core::Player* current = game_->getCurrentPlayer();
+    if (current == nullptr) return;
 
-        auto hand = current->getHeldCards();
-        if (hand.empty()) return;
+    auto hand = current->getHeldCards();
+    if (hand.empty()) return;
 
-        int chosenIdx = dialogManager_->promptCardChoice(*current);
-        chosenIdx =
-                std::max(0, std::min(chosenIdx, static_cast<int>(hand.size()) - 1));
-        core::ActionCard* chosenCard = hand[static_cast<size_t>(chosenIdx)];
-        auto owned = current->removeCard(chosenCard);
-        if (owned) {
-            owned->execute(*current, *game_);
-        }
+    int chosenIdx = dialogManager_->promptCardChoice(*current);
+    chosenIdx =
+        std::max(0, std::min(chosenIdx, static_cast<int>(hand.size()) - 1));
+    core::ActionCard* chosenCard = hand[static_cast<size_t>(chosenIdx)];
+    auto owned = current->removeCard(chosenCard);
+    if (owned) {
+      owned->execute(*current, *game_);
+    }
   });
 
   currentY += layout::actionPanel::sectionGap - layout::actionPanel::rowGap;
+}
+
+void ActionPanel::setupCurrentPlayerPanel(float width, float& currentY) {
+  const LabelStyle titleStyle(
+      typography::infoTitle, palette::white, typography::infoTitleStyle,
+      HorizontalAlign::Center, VerticalAlign::Top,
+      {layout::actionPanel::innerPadding, layout::actionPanel::innerPadding},
+      true, typography::logBody);
+
+  const float panelH = layout::actionPanel::currentPlayerPanelHeight;
+
+  auto panel = std::make_unique<Panel>(
+      sf::Vector2f(layout::actionPanel::outerPadding, currentY),
+      sf::Vector2f(width, panelH),
+      PanelStyle(board::property::lavender, palette::darkGrey,
+                 layout::actionPanel::borderThickness));
+
+  auto headerLabel = std::make_unique<Label>(
+      "PEMAIN SEKARANG", font_,
+      sf::Vector2f(layout::actionPanel::outerPadding, currentY),
+      sf::Vector2f(width, typography::infoTitle +
+                              2.0f * layout::actionPanel::innerPadding),
+      titleStyle);
+  panel->addChild("cp-title", std::move(headerLabel), Panel::Layer::Background);
+
+  const float titleH =
+      typography::infoTitle + 2.0f * layout::actionPanel::innerPadding;
+  const float contentY = currentY + titleH;
+  const float contentH = std::max(0.0f, panelH - titleH);
+
+  const LabelStyle nameStyle(
+      typography::infoBody, palette::black, typography::regular,
+      HorizontalAlign::Center, VerticalAlign::Middle,
+      {layout::actionPanel::innerPadding, 0}, true, typography::logBody);
+
+  auto nameLabel = std::make_unique<Label>(
+      "-", font_, sf::Vector2f(layout::actionPanel::outerPadding, contentY),
+      sf::Vector2f(width, contentH), nameStyle);
+  currentPlayerLabel_ = nameLabel.get();
+  panel->addChild("cp-name", std::move(nameLabel), Panel::Layer::Content);
+
+  addChild(std::move(panel));
+  currentY += panelH + layout::actionPanel::sectionGap;
 }
 
 void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
@@ -295,66 +338,66 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
       "BANGUN", font_, sf::Vector2f(x0, currentY),
       sf::Vector2f(tileActionButtonWidth,
                    layout::actionPanel::tileActionHeight),
-            buildStyle, [this]() {
-                if (game_ == nullptr) return;
-                core::Player* current = game_->getCurrentPlayer();
-                if (current == nullptr) return;
-                core::Tile* tile = game_->getBoard().getTile(current->getPosition());
-                if (tile == nullptr) return;
-                try {
-                    game_->buildHouse(current, tile);
-                } catch (...) {
-                }
+      buildStyle, [this]() {
+        if (game_ == nullptr) return;
+        core::Player* current = game_->getCurrentPlayer();
+        if (current == nullptr) return;
+        core::Tile* tile = game_->getBoard().getTile(current->getPosition());
+        if (tile == nullptr) return;
+        try {
+          game_->buildHouse(current, tile);
+        } catch (...) {
+        }
       });
 
   sellButton_ = std::make_unique<Button>(
       "JUAL", font_, sf::Vector2f(x1, currentY),
       sf::Vector2f(tileActionButtonWidth,
                    layout::actionPanel::tileActionHeight),
-            sellStyle, [this]() {
-                if (game_ == nullptr) return;
-                core::Player* current = game_->getCurrentPlayer();
-                if (current == nullptr) return;
-                core::Tile* tile = game_->getBoard().getTile(current->getPosition());
-                if (tile == nullptr) return;
-                try {
-                    game_->sellHouse(current, tile);
-                } catch (...) {
-                }
+      sellStyle, [this]() {
+        if (game_ == nullptr) return;
+        core::Player* current = game_->getCurrentPlayer();
+        if (current == nullptr) return;
+        core::Tile* tile = game_->getBoard().getTile(current->getPosition());
+        if (tile == nullptr) return;
+        try {
+          game_->sellHouse(current, tile);
+        } catch (...) {
+        }
       });
 
   mortgageButton_ = std::make_unique<Button>(
       "GADAI", font_, sf::Vector2f(x2, currentY),
       sf::Vector2f(tileActionButtonWidth,
                    layout::actionPanel::tileActionHeight),
-            mortgageStyle, [this]() {
-                if (game_ == nullptr) return;
-                core::Player* current = game_->getCurrentPlayer();
-                if (current == nullptr) return;
-                core::Tile* tile = game_->getBoard().getTile(current->getPosition());
-                auto* propertyTile = dynamic_cast<core::PropertyTile*>(tile);
-                if (propertyTile == nullptr) return;
-                try {
-                    game_->mortgageProperty(propertyTile->getProperty());
-                } catch (...) {
-                }
+      mortgageStyle, [this]() {
+        if (game_ == nullptr) return;
+        core::Player* current = game_->getCurrentPlayer();
+        if (current == nullptr) return;
+        core::Tile* tile = game_->getBoard().getTile(current->getPosition());
+        auto* propertyTile = dynamic_cast<core::PropertyTile*>(tile);
+        if (propertyTile == nullptr) return;
+        try {
+          game_->mortgageProperty(propertyTile->getProperty());
+        } catch (...) {
+        }
       });
 
   unmortgageButton_ = std::make_unique<Button>(
       "TEBUS", font_, sf::Vector2f(x3, currentY),
       sf::Vector2f(tileActionButtonWidth,
                    layout::actionPanel::tileActionHeight),
-            unmortgageStyle, [this]() {
-                if (game_ == nullptr) return;
-                core::Player* current = game_->getCurrentPlayer();
-                if (current == nullptr) return;
-                core::Tile* tile = game_->getBoard().getTile(current->getPosition());
-                auto* propertyTile = dynamic_cast<core::PropertyTile*>(tile);
-                if (propertyTile == nullptr) return;
-                try {
-                    game_->unmortgageProperty(propertyTile->getProperty());
-                } catch (...) {
-                }
+      unmortgageStyle, [this]() {
+        if (game_ == nullptr) return;
+        core::Player* current = game_->getCurrentPlayer();
+        if (current == nullptr) return;
+        core::Tile* tile = game_->getBoard().getTile(current->getPosition());
+        auto* propertyTile = dynamic_cast<core::PropertyTile*>(tile);
+        if (propertyTile == nullptr) return;
+        try {
+          game_->unmortgageProperty(propertyTile->getProperty());
+        } catch (...) {
+        }
       });
 
   if (buildButton_) buildButton_->setActive(false);
@@ -368,10 +411,22 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
 
 void ActionPanel::setSelectedTile(const TileInfo& tileInfo) {
   setupSelectedExist(tileInfo);
-  if (buildButton_) buildButton_->setActive(tileInfo.actionsEnabled);
-  if (sellButton_) sellButton_->setActive(tileInfo.actionsEnabled);
-  if (mortgageButton_) mortgageButton_->setActive(tileInfo.actionsEnabled);
-  if (unmortgageButton_) unmortgageButton_->setActive(tileInfo.actionsEnabled);
+
+  // Buttons active only when current player owns the selected tile
+  bool ownerEnabled = false;
+  if (tileInfo.actionsEnabled && tileInfo.isProperty && game_ != nullptr) {
+    core::Player* current = game_->getCurrentPlayer();
+    core::Tile* tile = game_->getBoard().getTile(tileInfo.tileIndex);
+    auto* propTile = dynamic_cast<core::PropertyTile*>(tile);
+    if (propTile != nullptr && current != nullptr) {
+      ownerEnabled = (propTile->getProperty().getOwner() == current);
+    }
+  }
+
+  if (buildButton_) buildButton_->setActive(ownerEnabled);
+  if (sellButton_) sellButton_->setActive(ownerEnabled);
+  if (mortgageButton_) mortgageButton_->setActive(ownerEnabled);
+  if (unmortgageButton_) unmortgageButton_->setActive(ownerEnabled);
 }
 
 void ActionPanel::setupNoneSelected() {
@@ -472,9 +527,6 @@ void ActionPanel::setupLogPanel(float width, float& currentY) {
       sf::Vector2f(width, layout::actionPanel::logHeaderHeight),
       accent::darkBrown);
 
-  const float logHeaderLabelWidth = width -
-                                    layout::actionPanel::headerButtonWidth -
-                                    layout::actionPanel::rowGap;
   const LabelStyle logHeaderStyle(
       typography::logTitle, palette::white, typography::sectionStyle,
       HorizontalAlign::Left, VerticalAlign::Middle,
@@ -484,30 +536,9 @@ void ActionPanel::setupLogPanel(float width, float& currentY) {
   auto logTitle = std::make_unique<Label>(
       "LOG TRANSAKSI", font_,
       sf::Vector2f(layout::actionPanel::outerPadding, currentY),
-      sf::Vector2f(logHeaderLabelWidth, layout::actionPanel::logHeaderHeight),
+      sf::Vector2f(width, layout::actionPanel::logHeaderHeight),
       logHeaderStyle);
   logHeaderPanel->addChild(std::move(logTitle));
-
-  const LabelStyle showMoreLabelStyle(
-      typography::buttonSecondary, palette::white, typography::buttonStyle,
-      HorizontalAlign::Center, VerticalAlign::Middle,
-      {layout::actionPanel::textPaddingX, layout::actionPanel::textPaddingY},
-      true, typography::logBody);
-  const ButtonStyle showMoreStyle(
-      accent::brown, palette::black, accent::brown, component::button::disabled,
-      palette::black, layout::actionPanel::borderThickness, showMoreLabelStyle);
-
-  auto showMoreButton = std::make_unique<Button>(
-      "LIHAT", font_,
-      sf::Vector2f(layout::actionPanel::outerPadding + logHeaderLabelWidth,
-                   currentY + layout::actionPanel::rowGap),
-      sf::Vector2f(layout::actionPanel::headerButtonWidth,
-                   layout::actionPanel::logHeaderHeight -
-                       (2.0f * layout::actionPanel::rowGap)),
-            showMoreStyle, [this]() {
-                logFirstVisibleLine_ = 0;
-      });
-  logHeaderPanel->addChild(std::move(showMoreButton));
 
   addChild(std::move(logHeaderPanel));
   currentY +=
@@ -551,8 +582,8 @@ void ActionPanel::setupGameOptionPanel(float width, float& currentY) {
       "SIMPAN", font_,
       sf::Vector2f(layout::actionPanel::outerPadding, currentY),
       sf::Vector2f(gameOptionWidth, layout::actionPanel::gameOptionHeight),
-            saveStyle, []() {
-                data::TransactionLogger::get().serialize("data/test_log.txt");
+      saveStyle, [this]() {
+        if (onSaveRequest_) onSaveRequest_();
       }));
 
   addChild(std::make_unique<Button>(
@@ -561,8 +592,8 @@ void ActionPanel::setupGameOptionPanel(float width, float& currentY) {
                        layout::actionPanel::rowGap,
                    currentY),
       sf::Vector2f(gameOptionWidth, layout::actionPanel::gameOptionHeight),
-            loadStyle, []() {
-                data::TransactionLogger::get().deserialize("data/test_log.txt");
+      loadStyle, [this]() {
+        if (onLoadRequest_) onLoadRequest_();
       }));
 
   addChild(std::make_unique<Button>(
@@ -571,90 +602,92 @@ void ActionPanel::setupGameOptionPanel(float width, float& currentY) {
                        (2.0f * (gameOptionWidth + layout::actionPanel::rowGap)),
                    currentY),
       sf::Vector2f(gameOptionWidth, layout::actionPanel::gameOptionHeight),
-            quitStyle, []() {
-                std::exit(0);
+      quitStyle, [this]() {
+        if (onQuitRequest_) onQuitRequest_();
       }));
 }
 
 void ActionPanel::refreshStatusRows() {
-    if (game_ == nullptr) {
-        if (turnValueLabel_) turnValueLabel_->setText("-");
-        if (diceValueLabel_) diceValueLabel_->setText("-");
-        return;
-    }
+  if (game_ == nullptr) {
+    if (turnValueLabel_) turnValueLabel_->setText("-");
+    if (diceValueLabel_) diceValueLabel_->setText("-");
+    return;
+  }
 
-    if (turnValueLabel_) {
-        turnValueLabel_->setText(std::to_string(game_->getTurnCount()));
-    }
+  if (turnValueLabel_) {
+    turnValueLabel_->setText(std::to_string(game_->getTurnCount()) + "/" +
+                             std::to_string(game_->getMaxTurn()));
+  }
 
-    if (diceValueLabel_) {
-        const auto [d1, d2] = game_->getLastDiceRoll();
-        if (d1 <= 0 || d2 <= 0) {
-            diceValueLabel_->setText("-");
-        } else {
-            diceValueLabel_->setText(std::to_string(d1) + " + " +
-                                                             std::to_string(d2));
-        }
+  if (currentPlayerLabel_) {
+    core::Player* cur = game_->getCurrentPlayer();
+    currentPlayerLabel_->setText(cur ? cur->getName() : "-");
+  }
+
+  if (diceValueLabel_) {
+    const auto [d1, d2] = game_->getLastDiceRoll();
+    if (d1 <= 0 || d2 <= 0) {
+      diceValueLabel_->setText("-");
+    } else {
+      diceValueLabel_->setText(std::to_string(d1) + " + " + std::to_string(d2));
     }
+  }
 }
 
 void ActionPanel::refreshLogLines() {
-    const auto& entries = data::TransactionLogger::get().getEntries();
-    logLines_.clear();
-    logLines_.reserve(entries.size());
+  const auto& entries = data::TransactionLogger::get().getEntries();
+  logLines_.clear();
+  logLines_.reserve(entries.size());
 
-    for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
-        const data::LogEntry& e = *it;
-        logLines_.push_back("T" + std::to_string(e.getTurnNumber()) + " [" +
-                                                logActionText(e.getActionType()) + "] " +
-                                                e.getPlayerName() + " - " + e.getDescription());
-    }
+  for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
+    const data::LogEntry& e = *it;
+    logLines_.push_back("T" + std::to_string(e.getTurnNumber()) + " [" +
+                        logActionText(e.getActionType()) + "] " +
+                        e.getPlayerName() + " - " + e.getDescription());
+  }
 
-    if (logLines_.empty()) {
-        logLines_.push_back("Belum ada transaksi.");
-    }
+  if (logLines_.empty()) {
+    logLines_.push_back("Belum ada transaksi.");
+  }
 
-    const float innerHeight =
-            std::max(0.0f, logBodyRect_.height - 2.0f * layout::actionPanel::innerPadding);
-    logVisibleLineCount_ =
-            std::max(1, static_cast<int>(innerHeight / std::max(1.0f, logLineHeight_)));
-    clampLogScroll();
+  const float innerHeight = std::max(
+      0.0f, logBodyRect_.height - 2.0f * layout::actionPanel::innerPadding);
+  logVisibleLineCount_ = std::max(
+      1, static_cast<int>(innerHeight / std::max(1.0f, logLineHeight_)));
+  clampLogScroll();
 
-    const float trackWidth = layout::actionPanel::innerPadding * 0.75f;
-    logTrackRect_ = sf::FloatRect(
-            logBodyRect_.left + logBodyRect_.width - trackWidth -
-                    layout::actionPanel::innerPadding * 0.35f,
-            logBodyRect_.top + layout::actionPanel::innerPadding * 0.35f,
-            trackWidth,
-            logBodyRect_.height - layout::actionPanel::innerPadding * 0.7f);
+  const float trackWidth = layout::actionPanel::innerPadding * 0.75f;
+  logTrackRect_ = sf::FloatRect(
+      logBodyRect_.left + logBodyRect_.width - trackWidth -
+          layout::actionPanel::innerPadding * 0.35f,
+      logBodyRect_.top + layout::actionPanel::innerPadding * 0.35f, trackWidth,
+      logBodyRect_.height - layout::actionPanel::innerPadding * 0.7f);
 
-    const int total = static_cast<int>(logLines_.size());
-    const int maxFirst = std::max(0, total - logVisibleLineCount_);
-    const float ratio = std::min(1.0f,
-                                                             static_cast<float>(logVisibleLineCount_) /
-                                                                     static_cast<float>(std::max(1, total)));
-    const float thumbHeight = std::max(18.0f, logTrackRect_.height * ratio);
-    const float travel = std::max(0.0f, logTrackRect_.height - thumbHeight);
-    const float t = maxFirst == 0
-                                            ? 0.0f
-                                            : static_cast<float>(logFirstVisibleLine_) /
-                                                        static_cast<float>(maxFirst);
+  const int total = static_cast<int>(logLines_.size());
+  const int maxFirst = std::max(0, total - logVisibleLineCount_);
+  const float ratio =
+      std::min(1.0f, static_cast<float>(logVisibleLineCount_) /
+                         static_cast<float>(std::max(1, total)));
+  const float thumbHeight = std::max(18.0f, logTrackRect_.height * ratio);
+  const float travel = std::max(0.0f, logTrackRect_.height - thumbHeight);
+  const float t = maxFirst == 0 ? 0.0f
+                                : static_cast<float>(logFirstVisibleLine_) /
+                                      static_cast<float>(maxFirst);
 
-    logThumbRect_ = sf::FloatRect(logTrackRect_.left,
-                                                                logTrackRect_.top + travel * t,
-                                                                logTrackRect_.width,
-                                                                thumbHeight);
+  logThumbRect_ =
+      sf::FloatRect(logTrackRect_.left, logTrackRect_.top + travel * t,
+                    logTrackRect_.width, thumbHeight);
 }
 
 void ActionPanel::clampLogScroll() {
-    const int maxFirst =
-            std::max(0, static_cast<int>(logLines_.size()) - logVisibleLineCount_);
-    logFirstVisibleLine_ = std::max(0, std::min(logFirstVisibleLine_, maxFirst));
+  const int maxFirst =
+      std::max(0, static_cast<int>(logLines_.size()) - logVisibleLineCount_);
+  logFirstVisibleLine_ = std::max(0, std::min(logFirstVisibleLine_, maxFirst));
 }
 
 bool ActionPanel::isInRect(const sf::Vector2f& point,
-                                                     const sf::FloatRect& rect) const {
-    return rect.contains(point);
+                           const sf::FloatRect& rect) const {
+  return rect.contains(point);
 }
 
 void ActionPanel::handleEvent(sf::Event& event, sf::RenderWindow& window) {
@@ -665,44 +698,45 @@ void ActionPanel::handleEvent(sf::Event& event, sf::RenderWindow& window) {
   if (mortgageButton_) mortgageButton_->handleEvent(event, window);
   if (unmortgageButton_) unmortgageButton_->handleEvent(event, window);
 
-    const sf::Vector2f mousePos =
-            window.mapPixelToCoords(sf::Mouse::getPosition(window));
+  const sf::Vector2f mousePos =
+      window.mapPixelToCoords(sf::Mouse::getPosition(window));
 
-    if (event.type == sf::Event::MouseWheelScrolled &&
-            isInRect(mousePos, logBodyRect_)) {
-        if (event.mouseWheelScroll.delta > 0.0f) {
-            logFirstVisibleLine_ = std::max(0, logFirstVisibleLine_ - 2);
-        } else if (event.mouseWheelScroll.delta < 0.0f) {
-            logFirstVisibleLine_ += 2;
-            clampLogScroll();
-        }
+  if (event.type == sf::Event::MouseWheelScrolled &&
+      isInRect(mousePos, logBodyRect_)) {
+    if (event.mouseWheelScroll.delta > 0.0f) {
+      logFirstVisibleLine_ = std::max(0, logFirstVisibleLine_ - 2);
+    } else if (event.mouseWheelScroll.delta < 0.0f) {
+      logFirstVisibleLine_ += 2;
+      clampLogScroll();
     }
+  }
 
-    if (event.type == sf::Event::MouseButtonPressed &&
-            event.mouseButton.button == sf::Mouse::Left &&
-            isInRect(mousePos, logThumbRect_)) {
-        draggingLogThumb_ = true;
-        logDragOffsetY_ = mousePos.y - logThumbRect_.top;
-    }
+  if (event.type == sf::Event::MouseButtonPressed &&
+      event.mouseButton.button == sf::Mouse::Left &&
+      isInRect(mousePos, logThumbRect_)) {
+    draggingLogThumb_ = true;
+    logDragOffsetY_ = mousePos.y - logThumbRect_.top;
+  }
 
-    if (event.type == sf::Event::MouseButtonReleased &&
-            event.mouseButton.button == sf::Mouse::Left) {
-        draggingLogThumb_ = false;
-    }
+  if (event.type == sf::Event::MouseButtonReleased &&
+      event.mouseButton.button == sf::Mouse::Left) {
+    draggingLogThumb_ = false;
+  }
 
-    if (event.type == sf::Event::MouseMoved && draggingLogThumb_) {
-        const float minY = logTrackRect_.top;
-        const float maxY = logTrackRect_.top + logTrackRect_.height - logThumbRect_.height;
-        const float rawTop = mousePos.y - logDragOffsetY_;
-        const float thumbTop = std::max(minY, std::min(rawTop, maxY));
-        const float travel = std::max(1.0f, maxY - minY);
-        const float t = (thumbTop - minY) / travel;
+  if (event.type == sf::Event::MouseMoved && draggingLogThumb_) {
+    const float minY = logTrackRect_.top;
+    const float maxY =
+        logTrackRect_.top + logTrackRect_.height - logThumbRect_.height;
+    const float rawTop = mousePos.y - logDragOffsetY_;
+    const float thumbTop = std::max(minY, std::min(rawTop, maxY));
+    const float travel = std::max(1.0f, maxY - minY);
+    const float t = (thumbTop - minY) / travel;
 
-        const int maxFirst =
-                std::max(0, static_cast<int>(logLines_.size()) - logVisibleLineCount_);
-        logFirstVisibleLine_ = static_cast<int>(t * static_cast<float>(maxFirst));
-        clampLogScroll();
-    }
+    const int maxFirst =
+        std::max(0, static_cast<int>(logLines_.size()) - logVisibleLineCount_);
+    logFirstVisibleLine_ = static_cast<int>(t * static_cast<float>(maxFirst));
+    clampLogScroll();
+  }
 }
 
 void ActionPanel::render(sf::RenderWindow& window) {
@@ -713,43 +747,44 @@ void ActionPanel::render(sf::RenderWindow& window) {
   if (mortgageButton_) mortgageButton_->render(window);
   if (unmortgageButton_) unmortgageButton_->render(window);
 
-    const float textStartX = logBodyRect_.left + layout::actionPanel::innerPadding;
-    const float textStartY = logBodyRect_.top + layout::actionPanel::innerPadding;
-    const float usableWidth =
-            std::max(0.0f, logBodyRect_.width - logTrackRect_.width -
-                                                 2.4f * layout::actionPanel::innerPadding);
+  const float textStartX =
+      logBodyRect_.left + layout::actionPanel::innerPadding;
+  const float textStartY = logBodyRect_.top + layout::actionPanel::innerPadding;
+  const float usableWidth =
+      std::max(0.0f, logBodyRect_.width - logTrackRect_.width -
+                         2.4f * layout::actionPanel::innerPadding);
 
-    const LabelStyle lineStyle(
-            typography::logBody, palette::black, typography::logStyle,
-            HorizontalAlign::Left, VerticalAlign::Top, {0.0f, 0.0f}, true,
-            typography::logBody);
+  const LabelStyle lineStyle(typography::logBody, palette::black,
+                             typography::logStyle, HorizontalAlign::Left,
+                             VerticalAlign::Top, {0.0f, 0.0f}, true,
+                             typography::logBody);
 
-    for (int i = 0; i < logVisibleLineCount_; ++i) {
-        const int index = logFirstVisibleLine_ + i;
-        if (index < 0 || index >= static_cast<int>(logLines_.size())) {
-            break;
-        }
-        Label line(logLines_[static_cast<size_t>(index)], font_,
-                             sf::Vector2f(textStartX, textStartY + i * logLineHeight_),
-                             sf::Vector2f(usableWidth, logLineHeight_), lineStyle);
-        line.render(window);
+  for (int i = 0; i < logVisibleLineCount_; ++i) {
+    const int index = logFirstVisibleLine_ + i;
+    if (index < 0 || index >= static_cast<int>(logLines_.size())) {
+      break;
     }
+    Label line(logLines_[static_cast<size_t>(index)], font_,
+               sf::Vector2f(textStartX, textStartY + i * logLineHeight_),
+               sf::Vector2f(usableWidth, logLineHeight_), lineStyle);
+    line.render(window);
+  }
 
-    if (logLines_.size() > static_cast<size_t>(logVisibleLineCount_)) {
-        sf::RectangleShape track;
-        track.setPosition({logTrackRect_.left, logTrackRect_.top});
-        track.setSize({logTrackRect_.width, logTrackRect_.height});
-        track.setFillColor(palette::lightGrey);
-        track.setOutlineColor(palette::darkGrey);
-        track.setOutlineThickness(1.0f);
-        window.draw(track);
+  if (logLines_.size() > static_cast<size_t>(logVisibleLineCount_)) {
+    sf::RectangleShape track;
+    track.setPosition({logTrackRect_.left, logTrackRect_.top});
+    track.setSize({logTrackRect_.width, logTrackRect_.height});
+    track.setFillColor(palette::lightGrey);
+    track.setOutlineColor(palette::darkGrey);
+    track.setOutlineThickness(1.0f);
+    window.draw(track);
 
-        sf::RectangleShape thumb;
-        thumb.setPosition({logThumbRect_.left, logThumbRect_.top});
-        thumb.setSize({logThumbRect_.width, logThumbRect_.height});
-        thumb.setFillColor(accent::darkBlue);
-        window.draw(thumb);
-    }
+    sf::RectangleShape thumb;
+    thumb.setPosition({logThumbRect_.left, logThumbRect_.top});
+    thumb.setSize({logThumbRect_.width, logThumbRect_.height});
+    thumb.setFillColor(accent::darkBlue);
+    window.draw(thumb);
+  }
 }
 
 void ActionPanel::update(sf::RenderWindow& window) {
@@ -760,8 +795,8 @@ void ActionPanel::update(sf::RenderWindow& window) {
   if (mortgageButton_) mortgageButton_->update(window);
   if (unmortgageButton_) unmortgageButton_->update(window);
 
-    refreshStatusRows();
-    refreshLogLines();
+  refreshStatusRows();
+  refreshLogLines();
 }
 
 }  // namespace ui

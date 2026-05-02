@@ -170,7 +170,14 @@ void GameWindow::rebuildUiBindings() {
       return;
     }
 
-    actionPanel_.setSelectedTile(info);
+    TileInfo enriched = info;
+    if (info.isProperty && info.tileIndex >= 0) {
+      core::Tile* t = game_->getBoard().getTile(info.tileIndex);
+      auto* propTile = dynamic_cast<core::PropertyTile*>(t);
+      if (propTile) enriched.title = propTile->getProperty().getName();
+    }
+    actionPanel_.setSelectedTile(enriched);
+
     if (!info.isProperty || info.tileIndex < 0) {
       return;
     }
@@ -188,6 +195,27 @@ void GameWindow::rebuildUiBindings() {
   });
   playerInfoPanel_.setPlayers(game_->getPlayers(), game_->getBoard(),
                               game_->getCurrentPlayer());
+
+  actionPanel_.setOnSaveRequest([this]() {
+    if (!game_) return;
+    const std::string path = dialogManager_.promptSavePath("data/");
+    if (!path.empty()) {
+      data::SaveLoadManager::get().save(logic::GameLoader::toDTO(*game_), path);
+    }
+  });
+
+  actionPanel_.setOnLoadRequest([this]() {
+    if (!game_) return;
+    if (dialogManager_.showConfirmation(
+            "Muat game? Kemajuan saat ini akan hilang.")) {
+      const std::string path = dialogManager_.promptSavePath("data/");
+      if (!path.empty()) loadFromSaveFile(path);
+    }
+  });
+
+  actionPanel_.setOnQuitRequest([this]() {
+    if (dialogManager_.showConfirmation("Keluar dari game?")) close();
+  });
 }
 
 bool GameWindow::startNewGame(const StartupConfig& config) {
@@ -202,10 +230,12 @@ bool GameWindow::startNewGame(const StartupConfig& config) {
     if (setup.isComputer) {
       if (i % 2 == 0) {
         storage.emplace_back(std::make_unique<core::COMPlayer>(
-            setup.name, setup.avatar, std::make_unique<core::SimpleCOMStrategy>()));
+            setup.name, setup.avatar,
+            std::make_unique<core::SimpleCOMStrategy>()));
       } else {
         storage.emplace_back(std::make_unique<core::COMPlayer>(
-            setup.name, setup.avatar, std::make_unique<core::GreedyCOMStrategy>()));
+            setup.name, setup.avatar,
+            std::make_unique<core::GreedyCOMStrategy>()));
       }
     } else {
       storage.emplace_back(
@@ -239,7 +269,8 @@ bool GameWindow::loadFromSaveFile(const std::string& path) {
         storage.emplace_back(std::make_unique<core::COMPlayer>(
             p.name, avatar, std::make_unique<core::SimpleCOMStrategy>()));
       } else {
-        storage.emplace_back(std::make_unique<core::HumanPlayer>(p.name, avatar));
+        storage.emplace_back(
+            std::make_unique<core::HumanPlayer>(p.name, avatar));
       }
     }
 
@@ -273,65 +304,67 @@ GameWindow::StartupChoice GameWindow::showStartupScreen() {
       sf::Vector2f(logoW, logoH), "assets/icons/nimonspoli.png");
   root.addChild("startup-logo", std::move(logo));
 
-  const LabelStyle titleStyle(
-      typography::title, palette::black, typography::titleStyle,
-      HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-      typography::logBody);
-  root.addChild("startup-title", std::make_unique<Label>(
-                                   "Selamat Datang", fontRef,
-                                   sf::Vector2f(0, size::height * 0.40f),
-                                   sf::Vector2f(size::width, 0.6f * size::multiplier),
-                                   titleStyle));
+  const LabelStyle titleStyle(typography::title, palette::black,
+                              typography::titleStyle, HorizontalAlign::Center,
+                              VerticalAlign::Middle, {0, 0}, false,
+                              typography::logBody);
+  root.addChild(
+      "startup-title",
+      std::make_unique<Label>(
+          "Selamat Datang", fontRef, sf::Vector2f(0, size::height * 0.40f),
+          sf::Vector2f(size::width, 0.6f * size::multiplier), titleStyle));
 
-  const LabelStyle buttonLabel(
-      typography::buttonPrimary, palette::white, typography::buttonStyle,
-      HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-      typography::logBody);
+  const LabelStyle buttonLabel(typography::buttonPrimary, palette::white,
+                               typography::buttonStyle, HorizontalAlign::Center,
+                               VerticalAlign::Middle, {0, 0}, false,
+                               typography::logBody);
 
   const float buttonW = 3.2f * size::multiplier;
   const float buttonH = 0.55f * size::multiplier;
   const float buttonX = (size::width - buttonW) * 0.5f;
   const float buttonY = size::height * 0.52f;
 
-  const ButtonStyle newGameStyle(
-      accent::darkBlue, accent::blue50, accent::darkBlue,
-      component::button::disabled, palette::white, size::lineThickness,
-      buttonLabel);
-  const ButtonStyle continueStyle(
-      accent::darkGreen, accent::lightGreen, accent::darkGreen,
-      component::button::disabled, palette::white, size::lineThickness,
-      buttonLabel);
-  const ButtonStyle exitStyle(
-      accent::darkRed, accent::pink, accent::darkRed,
-      component::button::disabled, palette::white, size::lineThickness,
-      buttonLabel);
+  const ButtonStyle newGameStyle(accent::darkBlue, accent::blue50,
+                                 accent::darkBlue, component::button::disabled,
+                                 palette::white, size::lineThickness,
+                                 buttonLabel);
+  const ButtonStyle continueStyle(accent::darkGreen, accent::lightGreen,
+                                  accent::darkGreen,
+                                  component::button::disabled, palette::white,
+                                  size::lineThickness, buttonLabel);
+  const ButtonStyle exitStyle(accent::darkRed, accent::pink, accent::darkRed,
+                              component::button::disabled, palette::white,
+                              size::lineThickness, buttonLabel);
 
-  root.addChild("startup-new", std::make_unique<Button>(
-                                 "New Game", fontRef,
-                                 sf::Vector2f(buttonX, buttonY),
-                                 sf::Vector2f(buttonW, buttonH), newGameStyle,
-                                 [&done, &choice]() {
-                                   choice = StartupChoice::NewGame;
-                                   done = true;
-                                 }));
+  root.addChild("startup-new",
+                std::make_unique<Button>("New Game", fontRef,
+                                         sf::Vector2f(buttonX, buttonY),
+                                         sf::Vector2f(buttonW, buttonH),
+                                         newGameStyle, [&done, &choice]() {
+                                           choice = StartupChoice::NewGame;
+                                           done = true;
+                                         }));
 
-  root.addChild("startup-continue", std::make_unique<Button>(
-                                      "Continue Existing Game", fontRef,
-                                      sf::Vector2f(buttonX, buttonY + buttonH + 0.12f * size::multiplier),
-                                      sf::Vector2f(buttonW, buttonH), continueStyle,
-                                      [&done, &choice]() {
-                                        choice = StartupChoice::ContinueGame;
-                                        done = true;
-                                      }));
+  root.addChild(
+      "startup-continue",
+      std::make_unique<Button>(
+          "Continue Existing Game", fontRef,
+          sf::Vector2f(buttonX, buttonY + buttonH + 0.12f * size::multiplier),
+          sf::Vector2f(buttonW, buttonH), continueStyle, [&done, &choice]() {
+            choice = StartupChoice::ContinueGame;
+            done = true;
+          }));
 
-  root.addChild("startup-exit", std::make_unique<Button>(
-                                  "Exit", fontRef,
-                                  sf::Vector2f(buttonX, buttonY + 2.0f * (buttonH + 0.12f * size::multiplier)),
-                                  sf::Vector2f(buttonW, buttonH), exitStyle,
-                                  [&done, &choice]() {
-                                    choice = StartupChoice::Exit;
-                                    done = true;
-                                  }));
+  root.addChild(
+      "startup-exit",
+      std::make_unique<Button>(
+          "Exit", fontRef,
+          sf::Vector2f(buttonX,
+                       buttonY + 2.0f * (buttonH + 0.12f * size::multiplier)),
+          sf::Vector2f(buttonW, buttonH), exitStyle, [&done, &choice]() {
+            choice = StartupChoice::Exit;
+            done = true;
+          }));
 
   while (isOpen() && !done) {
     while (pollEvent(event_)) {
@@ -365,24 +398,24 @@ bool GameWindow::runNewGameSetup(StartupConfig* outConfig) {
     bool done = false;
     Panel root({0, 0}, {size::width, size::height}, accent::lightBlue);
 
-    const LabelStyle titleStyle(
-        typography::title, palette::black, typography::titleStyle,
-        HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-        typography::logBody);
-    root.addChild("new-title", std::make_unique<Label>(
-                                    "New Game - Jumlah Pemain", fontRef,
-                                    sf::Vector2f(0, size::height * 0.20f),
-                                    sf::Vector2f(size::width, 0.6f * size::multiplier),
-                                    titleStyle));
+    const LabelStyle titleStyle(typography::title, palette::black,
+                                typography::titleStyle, HorizontalAlign::Center,
+                                VerticalAlign::Middle, {0, 0}, false,
+                                typography::logBody);
+    root.addChild(
+        "new-title",
+        std::make_unique<Label>(
+            "New Game - Jumlah Pemain", fontRef,
+            sf::Vector2f(0, size::height * 0.20f),
+            sf::Vector2f(size::width, 0.6f * size::multiplier), titleStyle));
 
-    const LabelStyle bLabel(
-        typography::buttonPrimary, palette::white, typography::buttonStyle,
-        HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-        typography::logBody);
-    const ButtonStyle bStyle(
-        accent::darkBlue, accent::blue50, accent::darkBlue,
-        component::button::disabled, palette::white, size::lineThickness,
-        bLabel);
+    const LabelStyle bLabel(typography::buttonPrimary, palette::white,
+                            typography::buttonStyle, HorizontalAlign::Center,
+                            VerticalAlign::Middle, {0, 0}, false,
+                            typography::logBody);
+    const ButtonStyle bStyle(accent::darkBlue, accent::blue50, accent::darkBlue,
+                             component::button::disabled, palette::white,
+                             size::lineThickness, bLabel);
 
     const float bw = 0.9f * size::multiplier;
     const float bh = 0.55f * size::multiplier;
@@ -392,14 +425,14 @@ bool GameWindow::runNewGameSetup(StartupConfig* outConfig) {
     float bx = (size::width - total) * 0.5f;
 
     auto addCountButton = [&](int count, float x) {
-      root.addChild("count-" + std::to_string(count), std::make_unique<Button>(
-                                                  std::to_string(count), fontRef,
-                                                  sf::Vector2f(x, by),
-                                                  sf::Vector2f(bw, bh), bStyle,
-                                                  [count, &playerCount, &done]() {
-                                                    playerCount = count;
-                                                    done = true;
-                                                  }));
+      root.addChild(
+          "count-" + std::to_string(count),
+          std::make_unique<Button>(std::to_string(count), fontRef,
+                                   sf::Vector2f(x, by), sf::Vector2f(bw, bh),
+                                   bStyle, [count, &playerCount, &done]() {
+                                     playerCount = count;
+                                     done = true;
+                                   }));
     };
 
     addCountButton(2, bx);
@@ -437,15 +470,16 @@ bool GameWindow::runNewGameSetup(StartupConfig* outConfig) {
     bool done = false;
     Panel root({0, 0}, {size::width, size::height}, accent::lightBlue);
 
-    const LabelStyle titleStyle(
-        typography::title, palette::black, typography::titleStyle,
-        HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-        typography::logBody);
-    root.addChild("setup-title", std::make_unique<Label>(
-                                      "Pilih Avatar dan Tipe Pemain", fontRef,
-                                      sf::Vector2f(0, size::height * 0.11f),
-                                      sf::Vector2f(size::width, 0.55f * size::multiplier),
-                                      titleStyle));
+    const LabelStyle titleStyle(typography::title, palette::black,
+                                typography::titleStyle, HorizontalAlign::Center,
+                                VerticalAlign::Middle, {0, 0}, false,
+                                typography::logBody);
+    root.addChild(
+        "setup-title",
+        std::make_unique<Label>(
+            "Pilih Avatar dan Tipe Pemain", fontRef,
+            sf::Vector2f(0, size::height * 0.11f),
+            sf::Vector2f(size::width, 0.55f * size::multiplier), titleStyle));
 
     std::vector<Label*> rowLabels;
     rowLabels.reserve(static_cast<size_t>(playerCount));
@@ -456,30 +490,30 @@ bool GameWindow::runNewGameSetup(StartupConfig* outConfig) {
 
     const LabelStyle rowLabelStyle(
         typography::dialogBody, palette::black, typography::titleStyle,
-        HorizontalAlign::Left, VerticalAlign::Middle, {0.1f * size::multiplier, 0},
-        false, typography::logBody);
-    const LabelStyle btnLabel(
-        typography::buttonSecondary, palette::white, typography::buttonStyle,
-        HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-        typography::logBody);
-    const ButtonStyle btnBlue(
-        accent::darkBlue, accent::blue50, accent::darkBlue,
-        component::button::disabled, palette::white, size::lineThickness,
-        btnLabel);
-    const ButtonStyle btnGreen(
-        accent::darkGreen, accent::lightGreen, accent::darkGreen,
-        component::button::disabled, palette::white, size::lineThickness,
-        btnLabel);
+        HorizontalAlign::Left, VerticalAlign::Middle,
+        {0.1f * size::multiplier, 0}, false, typography::logBody);
+    const LabelStyle btnLabel(typography::buttonSecondary, palette::white,
+                              typography::buttonStyle, HorizontalAlign::Center,
+                              VerticalAlign::Middle, {0, 0}, false,
+                              typography::logBody);
+    const ButtonStyle btnBlue(accent::darkBlue, accent::blue50,
+                              accent::darkBlue, component::button::disabled,
+                              palette::white, size::lineThickness, btnLabel);
+    const ButtonStyle btnGreen(accent::darkGreen, accent::lightGreen,
+                               accent::darkGreen, component::button::disabled,
+                               palette::white, size::lineThickness, btnLabel);
 
     for (int i = 0; i < playerCount; ++i) {
       const float y = rowYStart + static_cast<float>(i) * rowGap;
       auto rowPanel = std::make_unique<Panel>(
-          sf::Vector2f(left, y), sf::Vector2f(size::width * 0.56f, 0.52f * size::multiplier),
+          sf::Vector2f(left, y),
+          sf::Vector2f(size::width * 0.56f, 0.52f * size::multiplier),
           PanelStyle(palette::white, palette::lightGrey, size::lineThickness));
 
       auto rowText = std::make_unique<Label>(
           "", fontRef, sf::Vector2f(left + 0.01f * size::multiplier, y),
-          sf::Vector2f(size::width * 0.30f, 0.52f * size::multiplier), rowLabelStyle);
+          sf::Vector2f(size::width * 0.30f, 0.52f * size::multiplier),
+          rowLabelStyle);
       Label* rowLabelPtr = rowText.get();
       rowLabels.push_back(rowLabelPtr);
       rowPanel->addChild("text", std::move(rowText));
@@ -490,44 +524,50 @@ bool GameWindow::runNewGameSetup(StartupConfig* outConfig) {
       const float avatarX = left + size::width * 0.33f;
       const float roleX = avatarX + buttonW + 0.10f * size::multiplier;
 
-      rowPanel->addChild("avatar-btn", std::make_unique<Button>(
-                                      "Avatar", fontRef, sf::Vector2f(avatarX, by),
-                                      sf::Vector2f(buttonW, buttonH), btnBlue,
-                                      [i, &avatarIdx, avatars]() {
-                                        int& idx = avatarIdx[static_cast<size_t>(i)];
-                                        idx = (idx + 1) % static_cast<int>(avatars.size());
-                                      }));
+      rowPanel->addChild("avatar-btn",
+                         std::make_unique<Button>(
+                             "Avatar", fontRef, sf::Vector2f(avatarX, by),
+                             sf::Vector2f(buttonW, buttonH), btnBlue,
+                             [i, &avatarIdx, avatars]() {
+                               int& idx = avatarIdx[static_cast<size_t>(i)];
+                               idx =
+                                   (idx + 1) % static_cast<int>(avatars.size());
+                             }));
 
-      rowPanel->addChild("role-btn", std::make_unique<Button>(
-                                    "Human/COM", fontRef, sf::Vector2f(roleX, by),
-                                    sf::Vector2f(buttonW, buttonH), btnGreen,
-                                    [i, &isCom]() {
-                                      if (i == 0) {
-                                        return;
-                                      }
-                                      isCom[static_cast<size_t>(i)] =
-                                          !isCom[static_cast<size_t>(i)];
-                                    }));
+      rowPanel->addChild(
+          "role-btn",
+          std::make_unique<Button>(
+              "Human/COM", fontRef, sf::Vector2f(roleX, by),
+              sf::Vector2f(buttonW, buttonH), btnGreen, [i, &isCom]() {
+                if (i == 0) {
+                  return;
+                }
+                isCom[static_cast<size_t>(i)] = !isCom[static_cast<size_t>(i)];
+              }));
 
       root.addChild("row-" + std::to_string(i), std::move(rowPanel));
     }
 
-    root.addChild("continue", std::make_unique<Button>(
-                                    "Lanjut", fontRef,
-                                    sf::Vector2f((size::width - 1.6f * size::multiplier) * 0.5f,
-                                                 size::height * 0.84f),
-                                    sf::Vector2f(1.6f * size::multiplier, 0.45f * size::multiplier),
-                                    ButtonStyle(accent::darkBlue, accent::blue50,
-                                                accent::darkBlue, component::button::disabled,
-                                                palette::white, size::lineThickness, btnLabel),
-                                    [&done]() { done = true; }));
+    root.addChild(
+        "continue",
+        std::make_unique<Button>(
+            "Lanjut", fontRef,
+            sf::Vector2f((size::width - 1.6f * size::multiplier) * 0.5f,
+                         size::height * 0.84f),
+            sf::Vector2f(1.6f * size::multiplier, 0.45f * size::multiplier),
+            ButtonStyle(accent::darkBlue, accent::blue50, accent::darkBlue,
+                        component::button::disabled, palette::white,
+                        size::lineThickness, btnLabel),
+            [&done]() { done = true; }));
 
     while (isOpen() && !done) {
       for (int i = 0; i < playerCount; ++i) {
         const core::Avatar avatar = avatars[avatarIdx[static_cast<size_t>(i)]];
-        const std::string role = (i == 0 || !isCom[static_cast<size_t>(i)]) ? "HUMAN" : "COM";
-        rowLabels[static_cast<size_t>(i)]->setText(
-            "P" + std::to_string(i + 1) + "  " + avatarName(avatar) + "  [" + role + "]");
+        const std::string role =
+            (i == 0 || !isCom[static_cast<size_t>(i)]) ? "HUMAN" : "COM";
+        rowLabels[static_cast<size_t>(i)]->setText("P" + std::to_string(i + 1) +
+                                                   "  " + avatarName(avatar) +
+                                                   "  [" + role + "]");
       }
 
       while (pollEvent(event_)) {
@@ -563,49 +603,53 @@ bool GameWindow::runNewGameSetup(StartupConfig* outConfig) {
     std::mt19937 rng(std::random_device{}());
 
     Panel root({0, 0}, {size::width, size::height}, accent::lightBlue);
-    const LabelStyle titleStyle(
-        typography::title, palette::black, typography::titleStyle,
-        HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-        typography::logBody);
-    root.addChild("roll-title", std::make_unique<Label>(
-                                     "Roll Dadu untuk Urutan Giliran", fontRef,
-                                     sf::Vector2f(0, size::height * 0.14f),
-                                     sf::Vector2f(size::width, 0.55f * size::multiplier),
-                                     titleStyle));
+    const LabelStyle titleStyle(typography::title, palette::black,
+                                typography::titleStyle, HorizontalAlign::Center,
+                                VerticalAlign::Middle, {0, 0}, false,
+                                typography::logBody);
+    root.addChild(
+        "roll-title",
+        std::make_unique<Label>(
+            "Roll Dadu untuk Urutan Giliran", fontRef,
+            sf::Vector2f(0, size::height * 0.14f),
+            sf::Vector2f(size::width, 0.55f * size::multiplier), titleStyle));
 
     std::vector<Label*> lines;
-    const LabelStyle lineStyle(
-        typography::dialogBody, palette::black, typography::titleStyle,
-        HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-        typography::logBody);
+    const LabelStyle lineStyle(typography::dialogBody, palette::black,
+                               typography::titleStyle, HorizontalAlign::Center,
+                               VerticalAlign::Middle, {0, 0}, false,
+                               typography::logBody);
     for (size_t i = 0; i < setups.size(); ++i) {
       auto line = std::make_unique<Label>(
           "", fontRef,
-          sf::Vector2f(0, size::height * 0.28f + static_cast<float>(i) * 0.48f * size::multiplier),
+          sf::Vector2f(0, size::height * 0.28f +
+                              static_cast<float>(i) * 0.48f * size::multiplier),
           sf::Vector2f(size::width, 0.4f * size::multiplier), lineStyle);
       lines.push_back(line.get());
       root.addChild("roll-line-" + std::to_string(i), std::move(line));
     }
 
-    const LabelStyle btnLabel(
-        typography::buttonPrimary, palette::white, typography::buttonStyle,
-        HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-        typography::logBody);
+    const LabelStyle btnLabel(typography::buttonPrimary, palette::white,
+                              typography::buttonStyle, HorizontalAlign::Center,
+                              VerticalAlign::Middle, {0, 0}, false,
+                              typography::logBody);
 
-    root.addChild("roll-btn", std::make_unique<Button>(
-                                   "ROLL", fontRef,
-                                   sf::Vector2f(size::width * 0.38f, size::height * 0.74f),
-                                   sf::Vector2f(1.0f * size::multiplier, 0.45f * size::multiplier),
-                                   ButtonStyle(accent::darkBlue, accent::blue50,
-                                               accent::darkBlue, component::button::disabled,
-                                               palette::white, size::lineThickness, btnLabel),
-                                   [&rolled, &dice, &rng, &setups]() {
-                                     std::uniform_int_distribution<int> dist(1, 6);
-                                     for (size_t i = 0; i < setups.size(); ++i) {
-                                       dice[i] = dist(rng);
-                                     }
-                                     rolled = true;
-                                   }));
+    root.addChild(
+        "roll-btn",
+        std::make_unique<Button>(
+            "ROLL", fontRef,
+            sf::Vector2f(size::width * 0.38f, size::height * 0.74f),
+            sf::Vector2f(1.0f * size::multiplier, 0.45f * size::multiplier),
+            ButtonStyle(accent::darkBlue, accent::blue50, accent::darkBlue,
+                        component::button::disabled, palette::white,
+                        size::lineThickness, btnLabel),
+            [&rolled, &dice, &rng, &setups]() {
+              std::uniform_int_distribution<int> dist(1, 6);
+              for (size_t i = 0; i < setups.size(); ++i) {
+                dice[i] = dist(rng);
+              }
+              rolled = true;
+            }));
 
     auto lanjutBtn = std::make_unique<Button>(
         "LANJUT", fontRef,
@@ -671,15 +715,16 @@ bool GameWindow::runNewGameSetup(StartupConfig* outConfig) {
     bool done = false;
     Panel root({0, 0}, {size::width, size::height}, accent::lightBlue);
 
-    const LabelStyle titleStyle(
-        typography::title, palette::black, typography::titleStyle,
-        HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-        typography::logBody);
-    root.addChild("board-title", std::make_unique<Label>(
-                                      "Pilih Konfigurasi Board", fontRef,
-                                      sf::Vector2f(0, size::height * 0.14f),
-                                      sf::Vector2f(size::width, 0.55f * size::multiplier),
-                                      titleStyle));
+    const LabelStyle titleStyle(typography::title, palette::black,
+                                typography::titleStyle, HorizontalAlign::Center,
+                                VerticalAlign::Middle, {0, 0}, false,
+                                typography::logBody);
+    root.addChild(
+        "board-title",
+        std::make_unique<Label>(
+            "Pilih Konfigurasi Board", fontRef,
+            sf::Vector2f(0, size::height * 0.14f),
+            sf::Vector2f(size::width, 0.55f * size::multiplier), titleStyle));
 
     Label* selectedLabel = nullptr;
     const LabelStyle selectedStyle(
@@ -692,20 +737,20 @@ bool GameWindow::runNewGameSetup(StartupConfig* outConfig) {
     selectedLabel = selected.get();
     root.addChild("selected-board", std::move(selected));
 
-    const LabelStyle btnLabel(
-        typography::buttonSecondary, palette::white, typography::buttonStyle,
-        HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-        typography::logBody);
-    const ButtonStyle bStyle(
-        accent::darkBlue, accent::blue50, accent::darkBlue,
-        component::button::disabled, palette::white, size::lineThickness,
-        btnLabel);
+    const LabelStyle btnLabel(typography::buttonSecondary, palette::white,
+                              typography::buttonStyle, HorizontalAlign::Center,
+                              VerticalAlign::Middle, {0, 0}, false,
+                              typography::logBody);
+    const ButtonStyle bStyle(accent::darkBlue, accent::blue50, accent::darkBlue,
+                             component::button::disabled, palette::white,
+                             size::lineThickness, btnLabel);
 
     const int columns = 4;
     const float bw = 0.85f * size::multiplier;
     const float bh = 0.42f * size::multiplier;
     const float gap = 0.12f * size::multiplier;
-    const float startX = (size::width - (columns * bw + (columns - 1) * gap)) * 0.5f;
+    const float startX =
+        (size::width - (columns * bw + (columns - 1) * gap)) * 0.5f;
     const float startY = size::height * 0.34f;
 
     for (size_t i = 0; i < sizes.size(); ++i) {
@@ -715,24 +760,24 @@ bool GameWindow::runNewGameSetup(StartupConfig* outConfig) {
       const float y = startY + row * (bh + gap);
       const int value = sizes[i];
 
-      root.addChild("board-" + std::to_string(value), std::make_unique<Button>(
-                                                  std::to_string(value), fontRef,
-                                                  sf::Vector2f(x, y),
-                                                  sf::Vector2f(bw, bh), bStyle,
-                                                  [&boardSize, value]() {
-                                                    boardSize = value;
-                                                  }));
+      root.addChild("board-" + std::to_string(value),
+                    std::make_unique<Button>(
+                        std::to_string(value), fontRef, sf::Vector2f(x, y),
+                        sf::Vector2f(bw, bh), bStyle,
+                        [&boardSize, value]() { boardSize = value; }));
     }
 
-    root.addChild("board-next", std::make_unique<Button>(
-                                     "Lanjut", fontRef,
-                                     sf::Vector2f((size::width - 1.6f * size::multiplier) * 0.5f,
-                                                  size::height * 0.84f),
-                                     sf::Vector2f(1.6f * size::multiplier, 0.45f * size::multiplier),
-                                     ButtonStyle(accent::darkGreen, accent::lightGreen,
-                                                 accent::darkGreen, component::button::disabled,
-                                                 palette::white, size::lineThickness, btnLabel),
-                                     [&done]() { done = true; }));
+    root.addChild(
+        "board-next",
+        std::make_unique<Button>(
+            "Lanjut", fontRef,
+            sf::Vector2f((size::width - 1.6f * size::multiplier) * 0.5f,
+                         size::height * 0.84f),
+            sf::Vector2f(1.6f * size::multiplier, 0.45f * size::multiplier),
+            ButtonStyle(accent::darkGreen, accent::lightGreen,
+                        accent::darkGreen, component::button::disabled,
+                        palette::white, size::lineThickness, btnLabel),
+            [&done]() { done = true; }));
 
     while (isOpen() && !done) {
       selectedLabel->setText("Board terpilih: " + std::to_string(boardSize));
@@ -767,59 +812,58 @@ bool GameWindow::runLoadSetup(std::string* outPath) {
   std::string selectedPath = files.front();
 
   Panel root({0, 0}, {size::width, size::height}, accent::lightBlue);
-  const LabelStyle titleStyle(
-      typography::title, palette::black, typography::titleStyle,
-      HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-      typography::logBody);
-  root.addChild("load-title", std::make_unique<Label>(
-                                  "Pilih File Save", fontRef,
-                                  sf::Vector2f(0, size::height * 0.14f),
-                                  sf::Vector2f(size::width, 0.55f * size::multiplier),
-                                  titleStyle));
+  const LabelStyle titleStyle(typography::title, palette::black,
+                              typography::titleStyle, HorizontalAlign::Center,
+                              VerticalAlign::Middle, {0, 0}, false,
+                              typography::logBody);
+  root.addChild(
+      "load-title",
+      std::make_unique<Label>(
+          "Pilih File Save", fontRef, sf::Vector2f(0, size::height * 0.14f),
+          sf::Vector2f(size::width, 0.55f * size::multiplier), titleStyle));
 
   Label* selectedLabel = nullptr;
-  const LabelStyle selectedStyle(
-      typography::dialogBody, palette::black, typography::titleStyle,
-      HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-      typography::logBody);
+  const LabelStyle selectedStyle(typography::dialogBody, palette::black,
+                                 typography::titleStyle,
+                                 HorizontalAlign::Center, VerticalAlign::Middle,
+                                 {0, 0}, false, typography::logBody);
   auto selected = std::make_unique<Label>(
       "", fontRef, sf::Vector2f(0, size::height * 0.24f),
       sf::Vector2f(size::width, 0.4f * size::multiplier), selectedStyle);
   selectedLabel = selected.get();
   root.addChild("load-selected", std::move(selected));
 
-  const LabelStyle btnLabel(
-      typography::buttonSecondary, palette::white, typography::buttonStyle,
-      HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-      typography::logBody);
-  const ButtonStyle listStyle(
-      accent::darkBlue, accent::blue50, accent::darkBlue,
-      component::button::disabled, palette::white, size::lineThickness,
-      btnLabel);
+  const LabelStyle btnLabel(typography::buttonSecondary, palette::white,
+                            typography::buttonStyle, HorizontalAlign::Center,
+                            VerticalAlign::Middle, {0, 0}, false,
+                            typography::logBody);
+  const ButtonStyle listStyle(accent::darkBlue, accent::blue50,
+                              accent::darkBlue, component::button::disabled,
+                              palette::white, size::lineThickness, btnLabel);
 
   float y = size::height * 0.33f;
   for (size_t i = 0; i < files.size() && i < 8; ++i) {
     const std::string path = files[i];
-    root.addChild("save-" + std::to_string(i), std::make_unique<Button>(
-                                             path, fontRef,
-                                             sf::Vector2f(size::width * 0.24f, y),
-                                             sf::Vector2f(size::width * 0.52f, 0.40f * size::multiplier),
-                                             listStyle,
-                                             [&selectedPath, path]() {
-                                               selectedPath = path;
-                                             }));
+    root.addChild(
+        "save-" + std::to_string(i),
+        std::make_unique<Button>(
+            path, fontRef, sf::Vector2f(size::width * 0.24f, y),
+            sf::Vector2f(size::width * 0.52f, 0.40f * size::multiplier),
+            listStyle, [&selectedPath, path]() { selectedPath = path; }));
     y += 0.46f * size::multiplier;
   }
 
-  root.addChild("load-next", std::make_unique<Button>(
-                                  "Muat", fontRef,
-                                  sf::Vector2f((size::width - 1.6f * size::multiplier) * 0.5f,
-                                               size::height * 0.86f),
-                                  sf::Vector2f(1.6f * size::multiplier, 0.45f * size::multiplier),
-                                  ButtonStyle(accent::darkGreen, accent::lightGreen,
-                                              accent::darkGreen, component::button::disabled,
-                                              palette::white, size::lineThickness, btnLabel),
-                                  [&done]() { done = true; }));
+  root.addChild(
+      "load-next",
+      std::make_unique<Button>(
+          "Muat", fontRef,
+          sf::Vector2f((size::width - 1.6f * size::multiplier) * 0.5f,
+                       size::height * 0.86f),
+          sf::Vector2f(1.6f * size::multiplier, 0.45f * size::multiplier),
+          ButtonStyle(accent::darkGreen, accent::lightGreen, accent::darkGreen,
+                      component::button::disabled, palette::white,
+                      size::lineThickness, btnLabel),
+          [&done]() { done = true; }));
 
   while (isOpen() && !done) {
     selectedLabel->setText("Terpilih: " + selectedPath);
@@ -867,13 +911,14 @@ void GameWindow::run() {
     if (loadFromSaveFile(loadPath)) {
       break;
     }
-    showStartupError("Gagal Memuat", "File save tidak valid atau tidak ditemukan.");
+    showStartupError("Gagal Memuat",
+                     "File save tidak valid atau tidak ditemukan.");
   }
 
   while (isOpen()) {
     while (pollEvent(event_)) {
       if (event_.type == sf::Event::Closed) {
-        close();
+        if (dialogManager_.showConfirmation("Keluar dari game?")) close();
       }
 
       boardPanel_.handleEvent(event_, *this);
@@ -908,8 +953,10 @@ void GameWindow::showStartupError(const std::string& title,
   sf::Font& fontRef = AssetsManager::get().getFont(font::primaryFamily);
   bool done = false;
 
-  Panel overlay({0, 0}, {size::width, size::height}, PanelStyle(palette::black20));
-  const sf::Vector2f modalSize(4.4f * size::multiplier, 2.6f * size::multiplier);
+  Panel overlay({0, 0}, {size::width, size::height},
+                PanelStyle(palette::black20));
+  const sf::Vector2f modalSize(4.4f * size::multiplier,
+                               2.6f * size::multiplier);
   const sf::Vector2f modalPos((size::width - modalSize.x) * 0.5f,
                               (size::height - modalSize.y) * 0.5f);
 
@@ -917,39 +964,43 @@ void GameWindow::showStartupError(const std::string& title,
       modalPos, modalSize,
       PanelStyle(palette::white, palette::lightGrey, size::lineThickness));
 
-  const LabelStyle titleStyle(
-      typography::sectionTitle, palette::black, typography::titleStyle,
-      HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-      typography::logBody);
-  modal->addChild("error-title", std::make_unique<Label>(
-                                    title, fontRef, modalPos,
-                                    sf::Vector2f(modalSize.x, 0.7f * size::multiplier),
-                                    titleStyle));
+  const LabelStyle titleStyle(typography::sectionTitle, palette::black,
+                              typography::titleStyle, HorizontalAlign::Center,
+                              VerticalAlign::Middle, {0, 0}, false,
+                              typography::logBody);
+  modal->addChild(
+      "error-title",
+      std::make_unique<Label>(
+          title, fontRef, modalPos,
+          sf::Vector2f(modalSize.x, 0.7f * size::multiplier), titleStyle));
 
   const LabelStyle bodyStyle(
       typography::dialogBody, palette::black, typography::regular,
       HorizontalAlign::Center, VerticalAlign::Middle,
       {0.2f * size::multiplier, 0}, true, typography::logBody);
-  modal->addChild("error-body", std::make_unique<Label>(
-                                   message, fontRef,
-                                   sf::Vector2f(modalPos.x, modalPos.y + 0.75f * size::multiplier),
-                                   sf::Vector2f(modalSize.x, 0.95f * size::multiplier),
-                                   bodyStyle));
+  modal->addChild(
+      "error-body",
+      std::make_unique<Label>(
+          message, fontRef,
+          sf::Vector2f(modalPos.x, modalPos.y + 0.75f * size::multiplier),
+          sf::Vector2f(modalSize.x, 0.95f * size::multiplier), bodyStyle));
 
-  const LabelStyle okLabel(
-      typography::buttonPrimary, palette::white, typography::buttonStyle,
-      HorizontalAlign::Center, VerticalAlign::Middle, {0, 0}, false,
-      typography::logBody);
-  const ButtonStyle okStyle(
-      accent::darkBlue, accent::blue50, accent::darkBlue,
-      component::button::disabled, palette::white, size::lineThickness,
-      okLabel);
-  modal->addChild("error-ok", std::make_unique<Button>(
-                                 "OK", fontRef,
-                                 sf::Vector2f(modalPos.x + (modalSize.x - 1.2f * size::multiplier) * 0.5f,
-                                              modalPos.y + modalSize.y - 0.75f * size::multiplier),
-                                 sf::Vector2f(1.2f * size::multiplier, 0.45f * size::multiplier),
-                                 okStyle, [&done]() { done = true; }));
+  const LabelStyle okLabel(typography::buttonPrimary, palette::white,
+                           typography::buttonStyle, HorizontalAlign::Center,
+                           VerticalAlign::Middle, {0, 0}, false,
+                           typography::logBody);
+  const ButtonStyle okStyle(accent::darkBlue, accent::blue50, accent::darkBlue,
+                            component::button::disabled, palette::white,
+                            size::lineThickness, okLabel);
+  modal->addChild(
+      "error-ok",
+      std::make_unique<Button>(
+          "OK", fontRef,
+          sf::Vector2f(
+              modalPos.x + (modalSize.x - 1.2f * size::multiplier) * 0.5f,
+              modalPos.y + modalSize.y - 0.75f * size::multiplier),
+          sf::Vector2f(1.2f * size::multiplier, 0.45f * size::multiplier),
+          okStyle, [&done]() { done = true; }));
 
   overlay.addChild("error-modal", std::move(modal));
 

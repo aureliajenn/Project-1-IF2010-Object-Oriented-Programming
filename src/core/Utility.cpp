@@ -6,8 +6,8 @@ using namespace std;
 namespace core {
 map<int, int> Utility::multiplierTable_;
 
-Utility::Utility(const string& name, int mortgageValue)
-    : Property(name, 0, mortgageValue) {}
+Utility::Utility(const string& initial, const string& name, int mortgageValue)
+    : Property(initial, name, 0, mortgageValue) {}
 
 void Utility::setMultiplierTabel(const map<int, int>& table) {
   multiplierTable_ = table;

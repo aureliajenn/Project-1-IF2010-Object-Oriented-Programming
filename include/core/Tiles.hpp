@@ -23,22 +23,25 @@ enum class TaxType : int { PPH, PBM };
 // abstact class Tile
 class Tile {
  public:
-  Tile(int position, const std::string& name);
+  Tile(int position, const std::string& initial, const std::string& name);
   virtual ~Tile() = default;
   virtual void onLanded(Player& p, GameContext& g) = 0;
   virtual void onPassed(Player& p, GameContext& g);
+  virtual const std::string& getInitial() const;
   virtual std::string getName() const;
   virtual TileType getType() const = 0;
   virtual int getPosition() const;
 
  protected:
   int position_;
+  std::string initial_;
   std::string name_;
 };
 
 class ActionTile : public Tile {
  protected:
-  ActionTile(int position, const std::string& name, ActionTileType actionType);
+  ActionTile(int position, const std::string& initial, const std::string& name,
+             ActionTileType actionType);
   virtual void onLanded(Player& p, GameContext& g) override = 0;
 
   ActionTileType actionType_;
@@ -50,7 +53,7 @@ class ActionTile : public Tile {
 
 class SpecialTile : public ActionTile {
  public:
-  SpecialTile(int position, const std::string& name,
+  SpecialTile(int position, const std::string& initial, const std::string& name,
               SpecialTileType specialType);
   SpecialTileType getSpecialTileType() const;
 
@@ -59,8 +62,8 @@ class SpecialTile : public ActionTile {
 
 class PropertyTile : public Tile {
  public:
-  PropertyTile(int position, const std::string& name,
-               PropertyTileType propertyType,
+  PropertyTile(int position, const std::string& initial,
+               const std::string& name, PropertyTileType propertyType,
                std::unique_ptr<Property> property);
   Property& getProperty();
   const Property& getProperty() const;
@@ -77,46 +80,48 @@ class PropertyTile : public Tile {
 
 class StreetTile : public PropertyTile {
  public:
-  StreetTile(int position, const std::string& name,
+  StreetTile(int position, const std::string& initial, const std::string& name,
              std::unique_ptr<Street> property);
 };
 
 class UtilityTile : public PropertyTile {
  public:
-  UtilityTile(int position, const std::string& name,
+  UtilityTile(int position, const std::string& initial, const std::string& name,
               std::unique_ptr<Utility> property);
   void onLanded(Player& p, GameContext& g) override;
 };
 
 class RailroadTile : public PropertyTile {
  public:
-  RailroadTile(int position, const std::string& name,
-               std::unique_ptr<Railroad> property);
+  RailroadTile(int position, const std::string& initial,
+               const std::string& name, std::unique_ptr<Railroad> property);
   void onLanded(Player& p, GameContext& g) override;
 };
 
 class GoTile : public SpecialTile {
  public:
-  GoTile(int position, const std::string& name);
+  GoTile(int position, const std::string& initial, const std::string& name);
   void onPassed(Player& p, GameContext& g) override;
   void onLanded(Player& p, GameContext& g) override;
 };
 
 class JailTile : public SpecialTile {
  public:
-  JailTile(int position, const std::string& name);
+  JailTile(int position, const std::string& initial, const std::string& name);
   void onLanded(Player& p, GameContext& g) override;
 };
 
 class FreeParkingTile : public SpecialTile {
  public:
-  FreeParkingTile(int position, const std::string& name);
+  FreeParkingTile(int position, const std::string& initial,
+                  const std::string& name);
   void onLanded(Player& p, GameContext& g) override;
 };
 
 class GoToJailTile : public SpecialTile {
  public:
-  GoToJailTile(int position, const std::string& name);
+  GoToJailTile(int position, const std::string& initial,
+               const std::string& name);
   void onLanded(Player& p, GameContext& g) override;
 };
 
@@ -127,8 +132,8 @@ class TaxTile : public ActionTile {
   TaxType type_;
 
  public:
-  TaxTile(int position, const std::string& name, int flatRate,
-          int percentageRate, TaxType type);
+  TaxTile(int position, const std::string& initial, const std::string& name,
+          int flatRate, int percentageRate, TaxType type);
   int getFlatRate() const;
   int getPercentageRate() const;
   TaxType getTaxType() const;
@@ -136,7 +141,8 @@ class TaxTile : public ActionTile {
 };
 class FestivalTile : public ActionTile {
  public:
-  FestivalTile(int position, const std::string& name);
+  FestivalTile(int position, const std::string& initial,
+               const std::string& name);
   void onLanded(Player& p, GameContext& g) override;
 };
 
@@ -145,7 +151,8 @@ class CardTile : public ActionTile {
   bool isChance_;
 
  public:
-  CardTile(int position, const std::string& name, bool isChance);
+  CardTile(int position, const std::string& initial, const std::string& name,
+           bool isChance);
   bool isChance() const;
   void onLanded(Player& p, GameContext& g) override;
 };

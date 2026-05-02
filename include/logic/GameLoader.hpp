@@ -26,6 +26,7 @@ class GameLoader {
  public:
   static void applyDTO(const data::GameStateDTO& dto, Game& game,
                        const std::string& configPath);
+  static data::GameStateDTO toDTO(Game& game);
 
  private:
   static void restoreGameMeta(const data::GameStateDTO& dto, Game& game);

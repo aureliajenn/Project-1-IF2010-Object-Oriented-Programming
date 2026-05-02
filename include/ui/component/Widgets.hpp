@@ -168,4 +168,30 @@ class Button : public Widget {
   std::unique_ptr<Widget> widget_;
 };
 
+class TextInput : public Widget {
+ public:
+  TextInput(sf::Vector2f position, sf::Vector2f size, const sf::Font& font,
+            const std::string& initial = "");
+  ~TextInput() override = default;
+
+  void handleEvent(sf::Event& event, sf::RenderWindow& window) override;
+  void render(sf::RenderWindow& window) override;
+  void update(sf::RenderWindow&) override {}
+
+  const std::string& getText() const { return text_; }
+  void setText(const std::string& t) { text_ = t; }
+  void setFilter(std::function<bool(char)> filter) {
+    filter_ = std::move(filter);
+  }
+  void setOnChanged(std::function<void(const std::string&)> cb) {
+    onChanged_ = std::move(cb);
+  }
+
+ private:
+  std::string text_;
+  sf::Font font_;
+  std::function<bool(char)> filter_;
+  std::function<void(const std::string&)> onChanged_;
+};
+
 }  // namespace ui

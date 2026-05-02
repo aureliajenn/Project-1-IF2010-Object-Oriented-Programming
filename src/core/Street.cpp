@@ -6,10 +6,10 @@
 
 namespace core {
 
-Street::Street(const std::string& name, int price, int mortgageValue,
-               ColorGroup colorGroup, std::vector<int> rentValues,
-               int houseCost)
-    : Property(name, price, mortgageValue),
+Street::Street(const std::string& initial, const std::string& name, int price,
+               int mortgageValue, ColorGroup colorGroup,
+               std::vector<int> rentValues, int houseCost)
+    : Property(initial, name, price, mortgageValue),
       colorGroup_(colorGroup),
       houseCount_(0),
       rentValues_(std::move(rentValues)),

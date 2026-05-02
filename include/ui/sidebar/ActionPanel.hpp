@@ -2,6 +2,7 @@
 
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Text.hpp>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -26,6 +27,15 @@ class ActionPanel : public Panel {
   ~ActionPanel() override = default;
 
   void setGameContext(logic::Game* game, DialogManager* dialogManager);
+  void setOnSaveRequest(std::function<void()> cb) {
+    onSaveRequest_ = std::move(cb);
+  }
+  void setOnLoadRequest(std::function<void()> cb) {
+    onLoadRequest_ = std::move(cb);
+  }
+  void setOnQuitRequest(std::function<void()> cb) {
+    onQuitRequest_ = std::move(cb);
+  }
 
   void handleEvent(sf::Event& event, sf::RenderWindow& window) override;
   void render(sf::RenderWindow& window) override;
@@ -36,6 +46,7 @@ class ActionPanel : public Panel {
  private:
   void setup();
   void setupGameActionPanel(float width, float& currentY);
+  void setupCurrentPlayerPanel(float width, float& currentY);
   void setupTileOptionPanel(float width, float& currentY);
   void setupLogPanel(float width, float& currentY);
   void setupGameOptionPanel(float width, float& currentY);
@@ -51,6 +62,7 @@ class ActionPanel : public Panel {
   sf::Font font_;
   Label* turnValueLabel_ = nullptr;
   Label* diceValueLabel_ = nullptr;
+  Label* currentPlayerLabel_ = nullptr;
 
   float selectedTilePanelWidth_ = 0.0f;
   float selectedTilePanelY_ = 0.0f;
@@ -61,6 +73,10 @@ class ActionPanel : public Panel {
   std::unique_ptr<Button> unmortgageButton_;
   logic::Game* game_ = nullptr;
   DialogManager* dialogManager_ = nullptr;
+
+  std::function<void()> onSaveRequest_;
+  std::function<void()> onLoadRequest_;
+  std::function<void()> onQuitRequest_;
 
   sf::FloatRect logBodyRect_{};
   sf::FloatRect logTrackRect_{};

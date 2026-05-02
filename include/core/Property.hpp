@@ -33,6 +33,7 @@ enum class ColorGroup {
 
 class Property {
  protected:
+  std::string initial_;
   std::string name_;
   Player* owner_;
   bool isMortgaged_;
@@ -43,7 +44,8 @@ class Property {
 
  public:
   Property();
-  Property(const std::string& name, int price, int mortgageValue);
+  Property(const std::string& initial, const std::string& name, int price,
+           int mortgageValue);
 
   virtual int calculateRent(int diceRoll, int ownedSameType,
                             bool hasMonopoly) const = 0;
@@ -54,6 +56,7 @@ class Property {
   Player* getOwner() const;
   bool isOwned() const;
   bool isMortgagedStatus() const;
+  const std::string& getInitial() const;
   const std::string& getName() const;
   int getPrice() const;
   int getMortgageValue() const;
@@ -73,8 +76,9 @@ class Street : public Property {
   int houseCost_;
 
  public:
-  Street(const std::string& name, int price, int mortgageValue,
-         ColorGroup colorGroup, std::vector<int> rentValues, int houseCost);
+  Street(const std::string& initial, const std::string& name, int price,
+         int mortgageValue, ColorGroup colorGroup, std::vector<int> rentValues,
+         int houseCost);
   int calculateRent(int diceRoll, int ownedSameType,
                     bool hasMonopoly) const override;
   PropertyTileType getType() const override;
@@ -97,7 +101,8 @@ class Railroad : public Property {
   static std::map<int, int> rentTable_;
 
  public:
-  Railroad(const std::string& name, int mortgageValue, int baseFare);
+  Railroad(const std::string& initial, const std::string& name,
+           int mortgageValue, int baseFare);
   static void setRentTable(const std::map<int, int>& table);
   int calculateRent(int diceRoll, int ownedSameType,
                     bool hasMonopoly) const override;
@@ -109,7 +114,8 @@ class Utility : public Property {
  private:
   static std::map<int, int> multiplierTable_;  // jmlh utility -> faktor pengali
  public:
-  Utility(const std::string& name, int mortgageValue);
+  Utility(const std::string& initial, const std::string& name,
+          int mortgageValue);
   static void setMultiplierTabel(const std::map<int, int>& table);
   int calculateRent(int diceRoll, int ownedSameType,
                     bool hasMonopoly) const override;

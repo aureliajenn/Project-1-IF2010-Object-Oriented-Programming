@@ -1,9 +1,11 @@
 #pragma once
 
+#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <functional>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -37,7 +39,7 @@ class DialogManager : public logic::InputMediator {
   explicit DialogManager(sf::RenderWindow& window);
   ~DialogManager() override = default;
 
-  // ── logic::InputMediator overrides ─────────────────────────────────────
+  // Overrides
 
   /**
    * @brief Ask the current player to choose one of their properties to receive
@@ -74,7 +76,7 @@ class DialogManager : public logic::InputMediator {
    */
   core::ActionCard* selectCardToDrop(core::Player& player) override;
 
-  // ── Informational dialogs (no logic return value) ──────────────────────
+  // Information Dialogs
 
   /** @brief Show the full property deed card for @p prop. */
   void showDeed(const core::Property& prop);
@@ -88,10 +90,10 @@ class DialogManager : public logic::InputMediator {
   /** @brief Show the result banner at the end of an auction. */
   void showAuctionResult(const core::Player* winner, int amount);
 
-  // ── ActionPanel input dialogs ───────────────────────────────────────────
+  // Interactive dialogs
 
   /**
-   * @brief Show two [−] N [+] spinners and return the chosen {d1, d2} pair.
+   * @brief Show two [-] N [+] spinners and return the chosen {d1, d2} pair.
    *        Each value is clamped to [1, 6].
    */
   std::pair<int, int> promptDiceOverride();
@@ -102,49 +104,28 @@ class DialogManager : public logic::InputMediator {
    */
   int promptCardChoice(const core::Player& player);
 
+  /** @brief Show a yes/no confirmation modal. Returns true if user chose yes.
+   */
+  bool showConfirmation(const std::string& message);
+
+  /** @brief Prompt the user to type a file path. Returns empty string on
+   * cancel. */
+  std::string promptSavePath(const std::string& defaultPath);
+
  private:
   sf::RenderWindow& window_;
   sf::Font font_;
 
-  // ── Internal helpers ────────────────────────────────────────────────────
-
-  /**
-   * @brief Spin the SFML event loop, passing events to @p overlay and
-   *        redrawing the window each frame, until @p isDone returns true or
-   *        the window closes.
-   */
   void runModalLoop(Panel& overlay, const std::function<bool()>& isDone);
-
-  /**
-   * @brief Build a centred modal panel of @p size using the standard
-   *        Monopoly-themed backdrop (dark-brown panel, dim overlay).
-   */
   std::unique_ptr<Panel> buildModalOverlay(sf::Vector2f size);
-
-  /**
-   * @brief Add a standard title band with @p title text to @p panel.
-   */
   void addTitleBand(Panel& panel, const std::string& title, float width);
-
-    /**
-     * @brief Add a shared top-right CLOSE button on the title area.
-     *
-     * @param panel Target dialog panel.
-     * @param enabled When false, the button is visible but disabled.
-     * @param done Pointer toggled to true when CLOSE is clicked.
-     */
-    void addCloseButton(Panel& panel, bool enabled, bool* done);
-
-  /**
-   * @brief Build a single property deed card panel and add it to @p parent.
-   *
-   * @param parent  Target container.
-   * @param prop    Property to describe.
-   * @param origin  Top-left position of the deed within @p parent.
-   * @param size    Bounding box of the deed.
-   */
   void buildDeedPanel(Panel& parent, const core::Property& prop,
                       sf::Vector2f origin, sf::Vector2f size);
+
+  // Static helpers shared across all dialog translation units
+  static float buttonWidth();
+  static sf::Color propertyBandColor(const core::Property& property);
+  static std::string formatMoney(int amount);
 };
 
 }  // namespace ui

@@ -80,8 +80,10 @@ const float titleHeight = 0.42f * size::multiplier;
 const float topActionHeight = 0.34f * size::multiplier;
 const float tileInfoHeight = 0.72f * size::multiplier;
 const float tileActionHeight = 0.30f * size::multiplier;
+const float currentPlayerPanelHeight = 0.72f * size::multiplier;
 const float logHeaderHeight = 0.33f * size::multiplier;
-const float logBodyHeight = 4 * size::multiplier;
+const float logBodyHeight =
+    4 * size::multiplier - currentPlayerPanelHeight - sectionGap;
 const float gameOptionHeight = 0.36f * size::multiplier;
 
 const float headerButtonWidth = 0.95f * size::multiplier;
@@ -169,5 +171,12 @@ const float rowGap = 0.12f * size::multiplier;
 const float deedWidth = 2.8f * size::multiplier;
 const float deedHeight = 4.8f * size::multiplier;
 const float deedBandHeight = 0.9f * size::multiplier;
+const float deedRowHeight =
+    buttonHeight * 0.7f;  // height of each data row in deed
+
+// Auction dialog (taller to fit player table)
+const float auctionModalWidth = modalWidth;
+const float auctionModalHeight = 6.5f * size::multiplier;
+const float auctionPlayerRowHeight = 0.32f * size::multiplier;
 
 }  // namespace ui::layout::dialog

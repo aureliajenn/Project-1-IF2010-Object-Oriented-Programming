@@ -66,6 +66,7 @@ add_library(
   src/ui/component/Label.cpp
   src/ui/component/ImagePanel.cpp
   src/ui/component/Button.cpp
+  src/ui/component/TextInput.cpp
   src/ui/component/Style.cpp
 
   src/ui/board/TileGeometry.cpp

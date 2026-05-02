@@ -11,7 +11,6 @@
 #include "ui/component/Style.hpp"
 #include "ui/component/Widgets.hpp"
 #include "ui/dialog/DialogManager.hpp"
-#include "ui/dialog/DialogManagerInternal.hpp"
 
 namespace ui {
 
@@ -24,9 +23,9 @@ std::pair<int, int> DialogManager::promptDiceOverride() {
       {layout::dialog::modalWidth, layout::dialog::modalHeight * 0.6f});
   Panel* dialog = static_cast<Panel*>(overlay->getChild("dialog"));
   const float modalHeight = layout::dialog::modalHeight * 0.6f;
+  const sf::Vector2f d = dialog->position();
 
   addTitleBand(*dialog, "ATUR DADU", layout::dialog::modalWidth);
-  addCloseButton(*dialog, false, &done);
 
   const LabelStyle numberStyle(typography::title, palette::black,
                                typography::titleStyle, HorizontalAlign::Center,
@@ -41,9 +40,8 @@ std::pair<int, int> DialogManager::promptDiceOverride() {
                  VerticalAlign::Middle, {0, 0}, false, typography::logBody));
 
   const float spinnerButtonWidth = layout::dialog::buttonHeight;
-  const float spinnerLabelWidth = dialog_detail::buttonWidth() -
-                                  2.0f * spinnerButtonWidth -
-                                  layout::dialog::rowGap;
+  const float spinnerLabelWidth =
+      buttonWidth() - 2.0f * spinnerButtonWidth - layout::dialog::rowGap;
   const float spinnerY = layout::dialog::titleHeight + layout::dialog::padding;
 
   Label* dieOneLabel = nullptr;
@@ -51,7 +49,7 @@ std::pair<int, int> DialogManager::promptDiceOverride() {
 
   auto addSpinner = [&](float x, int& value, Label*& outputLabel) {
     auto minusButton = std::make_unique<Button>(
-        "-", font_, sf::Vector2f{x, spinnerY},
+        "-", font_, sf::Vector2f{d.x + x, d.y + spinnerY},
         sf::Vector2f{spinnerButtonWidth, layout::dialog::buttonHeight},
         spinnerStyle, [&value, &outputLabel]() {
           value = std::max(1, value - 1);
@@ -60,17 +58,19 @@ std::pair<int, int> DialogManager::promptDiceOverride() {
 
     auto numberLabel = std::make_unique<Label>(
         std::to_string(value), font_,
-        sf::Vector2f{x + spinnerButtonWidth + layout::dialog::rowGap * 0.5f,
-                     spinnerY},
+        sf::Vector2f{
+            d.x + x + spinnerButtonWidth + layout::dialog::rowGap * 0.5f,
+            d.y + spinnerY},
         sf::Vector2f{spinnerLabelWidth, layout::dialog::buttonHeight},
         numberStyle);
     outputLabel = numberLabel.get();
 
     auto plusButton = std::make_unique<Button>(
         "+", font_,
-        sf::Vector2f{x + spinnerButtonWidth + layout::dialog::rowGap * 0.5f +
-                         spinnerLabelWidth + layout::dialog::rowGap * 0.5f,
-                     spinnerY},
+        sf::Vector2f{d.x + x + spinnerButtonWidth +
+                         layout::dialog::rowGap * 0.5f + spinnerLabelWidth +
+                         layout::dialog::rowGap * 0.5f,
+                     d.y + spinnerY},
         sf::Vector2f{spinnerButtonWidth, layout::dialog::buttonHeight},
         spinnerStyle, [&value, &outputLabel]() {
           value = std::min(6, value + 1);
@@ -83,8 +83,7 @@ std::pair<int, int> DialogManager::promptDiceOverride() {
   };
 
   addSpinner(layout::dialog::padding, dieOne, dieOneLabel);
-  addSpinner(layout::dialog::padding + dialog_detail::buttonWidth() +
-                 layout::dialog::rowGap,
+  addSpinner(layout::dialog::padding + buttonWidth() + layout::dialog::rowGap,
              dieTwo, dieTwoLabel);
 
   const float buttonY =
@@ -98,7 +97,7 @@ std::pair<int, int> DialogManager::promptDiceOverride() {
                  VerticalAlign::Middle, {0, 0}, false, typography::logBody));
 
   dialog->addChild(std::make_unique<Button>(
-      "OK", font_, sf::Vector2f{layout::dialog::padding, buttonY},
+      "OK", font_, sf::Vector2f{d.x + layout::dialog::padding, d.y + buttonY},
       sf::Vector2f{layout::dialog::modalWidth - 2.0f * layout::dialog::padding,
                    layout::dialog::buttonHeight},
       okStyle, [&done]() { done = true; }));
@@ -118,9 +117,9 @@ int DialogManager::promptCardChoice(const core::Player& player) {
       {layout::dialog::modalWidth, layout::dialog::modalHeight * 0.55f});
   Panel* dialog = static_cast<Panel*>(overlay->getChild("dialog"));
   const float modalHeight = layout::dialog::modalHeight * 0.55f;
+  const sf::Vector2f d = dialog->position();
 
   addTitleBand(*dialog, "GUNAKAN KARTU", layout::dialog::modalWidth);
-  addCloseButton(*dialog, false, &done);
 
   const float slotWidth =
       (layout::dialog::modalWidth - 2.0f * layout::dialog::padding -
@@ -144,7 +143,7 @@ int DialogManager::promptCardChoice(const core::Player& player) {
         static_cast<float>(i) * (slotWidth + layout::dialog::rowGap);
 
     dialog->addChild(std::make_unique<Button>(
-        hand[i]->getDescription(), font_, sf::Vector2f{x, slotY},
+        hand[i]->getDescription(), font_, sf::Vector2f{d.x + x, d.y + slotY},
         sf::Vector2f{slotWidth, modalHeight - slotY - layout::dialog::padding},
         cardStyle, [&selectedIndex, &done, index]() {
           selectedIndex = index;

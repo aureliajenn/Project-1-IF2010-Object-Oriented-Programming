@@ -169,4 +169,86 @@ void GameLoader::restoreDeck(const data::GameStateDTO& dto, Game& game) {
       core::CardDeck<core::ActionCard>(std::move(newDeckCards));
 }
 
+data::GameStateDTO GameLoader::toDTO(Game& game) {
+  data::GameStateDTO dto;
+  dto.boardSize = game.getBoardSize();
+  dto.turnCount = game.getTurnCount();
+  dto.maxTurn = game.getMaxTurn();
+
+  const core::Player* currentPlayer = game.getCurrentPlayer();
+  dto.activePlayerName = currentPlayer ? currentPlayer->getName() : "";
+  dto.currentPlayerIdx = 0;
+
+  // Players (in turnOrder)
+  const std::vector<core::Player*>& players = game.getPlayers();
+  for (int i = 0; i < static_cast<int>(players.size()); ++i) {
+    core::Player* p = players[i];
+    if (!p) continue;
+    dto.turnOrder.push_back(p->getName());
+
+    data::PlayerDTO pDTO;
+    pDTO.name = p->getName();
+    pDTO.balance = p->getBalance();
+    pDTO.jailTurns = p->getJailTurns();
+    pDTO.isBankrupt = p->isBankrupted();
+    pDTO.isComputer = !p->isHuman();
+
+    // positionCode: tile at player's position
+    core::Tile* posTile = game.getBoard().getTile(p->getPosition());
+    pDTO.positionCode = posTile ? posTile->getInitial() : "GO";
+
+    // held cards
+    for (core::ActionCard* card : p->getHeldCards()) {
+      if (!card) continue;
+      data::HeldCardDTO cardDTO;
+      // getCardType() returns "Move", "Shield", etc. — append "Card" to match
+      // the token format expected by SaveLoadManager
+      const std::string t = card->getCardType();
+      cardDTO.cardType = t + "Card";
+      cardDTO.value = 0;
+      pDTO.heldCards.push_back(cardDTO);
+    }
+
+    if (p->getName() == dto.activePlayerName) {
+      dto.currentPlayerIdx = i;
+    }
+
+    dto.players.push_back(std::move(pDTO));
+  }
+
+  // Properties
+  const int tileCount = game.getBoard().getTileCount();
+  for (int i = 0; i < tileCount; ++i) {
+    core::Tile* tile = game.getBoard().getTile(i);
+    if (!tile || tile->getType() != core::TileType::PROPERTY) continue;
+    auto* propTile = static_cast<core::PropertyTile*>(tile);
+    const core::Property& prop = propTile->getProperty();
+
+    std::unique_ptr<data::PropertyDTO> propDTO;
+    if (prop.getType() == core::PropertyTileType::STREET) {
+      const auto& street = static_cast<const core::Street&>(prop);
+      auto sp = std::make_unique<data::StreetPropertyDTO>();
+      sp->level = street.getHouseCount();
+      sp->festMult = prop.getFestMultiplier();
+      sp->festDur = prop.getFestDuration();
+      propDTO = std::move(sp);
+    } else if (prop.getType() == core::PropertyTileType::RAILROAD) {
+      propDTO = std::make_unique<data::RailroadPropertyDTO>();
+    } else {
+      propDTO = std::make_unique<data::UtilityPropertyDTO>();
+    }
+
+    propDTO->code = prop.getInitial();
+    propDTO->id = i;
+    propDTO->ownerName = prop.getOwner() ? prop.getOwner()->getName() : "";
+    propDTO->isMortgaged = prop.isMortgagedStatus();
+
+    dto.properties.push_back(std::move(propDTO));
+  }
+
+  // Log
+  dto.log = data::TransactionLogger::get().getEntries();
+
+  return dto;
+}
 }  // namespace logic

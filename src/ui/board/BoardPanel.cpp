@@ -1,8 +1,8 @@
 #include "ui/board/BoardPanel.hpp"
 
-#include <SFML/System/Vector2.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Texture.hpp>
+#include <SFML/System/Vector2.hpp>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -57,27 +57,32 @@ TilePlacement placementForIndex(const sf::Vector2f& boardPos,
   const int span = tileNum + 1;
 
   if (index == 0) {
-    return {{boardPos.x + boardSize.x - corner, boardPos.y + boardSize.y - corner},
-            ui::Orientation::Bottom, true};
+    return {
+        {boardPos.x + boardSize.x - corner, boardPos.y + boardSize.y - corner},
+        ui::Orientation::Bottom,
+        true};
   }
 
   if (index < span) {
     const int step = index - 1;
     return {{boardPos.x + boardSize.x - corner - tileW - step * tileW,
              boardPos.y + boardSize.y - corner},
-            ui::Orientation::Bottom, false};
+            ui::Orientation::Bottom,
+            false};
   }
 
   if (index == span) {
     return {{boardPos.x, boardPos.y + boardSize.y - corner},
-            ui::Orientation::Left, true};
+            ui::Orientation::Left,
+            true};
   }
 
   if (index < 2 * span) {
     const int step = index - span - 1;
-    return {{boardPos.x,
-             boardPos.y + boardSize.y - corner - tileW - step * tileW},
-            ui::Orientation::Left, false};
+    return {
+        {boardPos.x, boardPos.y + boardSize.y - corner - tileW - step * tileW},
+        ui::Orientation::Left,
+        false};
   }
 
   if (index == 2 * span) {
@@ -87,29 +92,32 @@ TilePlacement placementForIndex(const sf::Vector2f& boardPos,
   if (index < 3 * span) {
     const int step = index - 2 * span - 1;
     return {{boardPos.x + corner + step * tileW, boardPos.y},
-            ui::Orientation::Top, false};
+            ui::Orientation::Top,
+            false};
   }
 
   if (index == 3 * span) {
     return {{boardPos.x + boardSize.x - corner, boardPos.y},
-            ui::Orientation::Right, true};
+            ui::Orientation::Right,
+            true};
   }
 
   const int step = index - 3 * span - 1;
-  return {{boardPos.x + boardSize.x - corner, boardPos.y + corner + step * tileW},
-          ui::Orientation::Right, false};
+  return {
+      {boardPos.x + boardSize.x - corner, boardPos.y + corner + step * tileW},
+      ui::Orientation::Right,
+      false};
 }
 
-std::unique_ptr<ui::TilePanel> buildPropertyPanel(const core::PropertyTile& tile,
-                                                  const TilePlacement& place,
-                                                  int tileNum) {
+std::unique_ptr<ui::TilePanel> buildPropertyPanel(
+    const core::PropertyTile& tile, const TilePlacement& place, int tileNum) {
   const core::Property& property = tile.getProperty();
   const ui::PropertyView view = ui::buildPropertyView(property);
 
   if (tile.getPropertyTileType() == core::PropertyTileType::STREET) {
     return std::make_unique<ui::StreetTilePanel>(
-        place.position, tileNum, place.orientation, view.groupColor, view.code,
-        asMoney(property.getPrice()));
+        place.position, tileNum, place.orientation, view.groupColor,
+        tile.getInitial(), asMoney(property.getPrice()));
   }
 
   std::string iconPath = "assets/icons/train.png";
@@ -121,7 +129,7 @@ std::unique_ptr<ui::TilePanel> buildPropertyPanel(const core::PropertyTile& tile
   }
 
   return std::make_unique<ui::ActionTilePanel>(
-      place.position, tileNum, place.orientation, iconPath, view.code,
+      place.position, tileNum, place.orientation, iconPath, tile.getInitial(),
       asMoney(property.getPrice()));
 }
 
@@ -161,35 +169,33 @@ std::unique_ptr<ui::TilePanel> buildActionPanel(const core::ActionTile& tile,
       }
     }
 
-    return std::make_unique<ui::CornerTilePanel>(
-        place.position, tileNum, specialType, place.orientation, icon, top,
-        bottom);
+    return std::make_unique<ui::CornerTilePanel>(place.position, tileNum,
+                                                 specialType, place.orientation,
+                                                 icon, top, bottom);
   }
 
   std::string icon = "assets/icons/chance-pink.png";
-  std::string top = "AKSI";
-  std::string bottom = "";
+  std::string top = tile.getInitial();
+  std::string bottom = tile.getName();
 
   if (const auto* card = dynamic_cast<const core::CardTile*>(&tile)) {
     if (card->isChance()) {
       icon = "assets/icons/chance-pink.png";
-      top = "KESEMPATAN";
+      bottom = "KESEMPATAN";
     } else {
       icon = "assets/icons/community.png";
-      top = "DANA UMUM";
+      bottom = "DANA UMUM";
     }
   } else if (const auto* tax = dynamic_cast<const core::TaxTile*>(&tile)) {
     icon = tax->getTaxType() == core::TaxType::PPH
                ? "assets/icons/income-tax.png"
                : "assets/icons/luxury-tax.png";
-    top = "PAJAK";
-    bottom = asMoney(tax->getFlatRate());
+    bottom = "PAJAK";
   } else if (dynamic_cast<const core::FestivalTile*>(&tile) != nullptr) {
     icon = "assets/icons/festival.png";
-    top = "FESTIVAL";
+    bottom = "FESTIVAL";
   } else if (dynamic_cast<const core::SpecialTile*>(&tile) != nullptr) {
     icon = "assets/icons/go.png";
-    top = "SPESIAL";
   }
 
   return std::make_unique<ui::ActionTilePanel>(
@@ -209,7 +215,8 @@ BoardPanel::BoardPanel(int tileNum)
     throw std::runtime_error("Invalid board configuration.");
   }
 
-  auto backgroundPanel = std::make_unique<Panel>(position(), size(), board::base);
+  auto backgroundPanel =
+      std::make_unique<Panel>(position(), size(), board::base);
   addChild("board-bg", std::move(backgroundPanel));
 
   avatarTextures_[core::Avatar::COPILOT] =
@@ -250,7 +257,8 @@ void BoardPanel::setup() {
 
 void BoardPanel::populateTiles(const logic::Board& gameBoard) {
   clearChildren();
-  auto backgroundPanel = std::make_unique<Panel>(position(), size(), board::base);
+  auto backgroundPanel =
+      std::make_unique<Panel>(position(), size(), board::base);
   addChild("board-bg", std::move(backgroundPanel));
 
   const int total = gameBoard.getTileCount();
@@ -318,7 +326,8 @@ void BoardPanel::render(sf::RenderWindow& window) {
 
     const sf::Vector2f tilePos = tile->position();
     const sf::Vector2f tileSize = tile->size();
-    const float tokenSize = std::max(10.0f, std::min(tileSize.x, tileSize.y) * 0.24f);
+    const float tokenSize =
+        std::max(10.0f, std::min(tileSize.x, tileSize.y) * 0.24f);
     const float gap = tokenSize * 0.12f;
 
     for (size_t i = 0; i < it->second.size(); ++i) {
@@ -345,7 +354,9 @@ void BoardPanel::render(sf::RenderWindow& window) {
       token.setScale(scaleX, scaleY);
 
       const float offsetX = gap + static_cast<float>(i % 2) * (tokenSize + gap);
-      const float offsetY = gap + static_cast<float>(i / 2) * (tokenSize + gap);
+      const float offsetY =
+          gap +
+          static_cast<float>(static_cast<float>(i) / 2) * (tokenSize + gap);
       token.setPosition(tilePos.x + offsetX, tilePos.y + offsetY);
       window.draw(token);
     }
