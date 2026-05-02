@@ -73,7 +73,6 @@ std::pair<int, int> DialogManager::promptDiceOverride() {
                      d.y + spinnerY},
         sf::Vector2f{spinnerButtonWidth, layout::dialog::buttonHeight},
         spinnerStyle, [&value, &outputLabel]() {
-          value = std::min(6, value + 1);
           if (outputLabel) outputLabel->setText(std::to_string(value));
         });
 

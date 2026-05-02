@@ -198,6 +198,7 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
     try {
       game_->rollDice();
       game_->moveCurrentPlayer();
+      game_->nextTurn();
     } catch (...) {
     }
   });
@@ -208,6 +209,7 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
     try {
       game_->setDice(d1, d2);
       game_->moveCurrentPlayer();
+      game_->nextTurn();
     } catch (...) {
     }
   });
@@ -262,7 +264,7 @@ void ActionPanel::setupCurrentPlayerPanel(float width, float& currentY) {
   const float contentH = std::max(0.0f, panelH - titleH);
 
   const LabelStyle nameStyle(
-      typography::infoBody, palette::black, typography::regular,
+      typography::infoBody, palette::white, typography::regular,
       HorizontalAlign::Center, VerticalAlign::Middle,
       {layout::actionPanel::innerPadding, 0}, true, typography::logBody);
 

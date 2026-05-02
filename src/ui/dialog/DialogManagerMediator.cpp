@@ -455,10 +455,11 @@ std::pair<core::Player*, int> DialogManager::runAuction(
 
     const size_t indexBefore = activeIndex;
     const size_t remainingBefore = remaining.size();
+    const int bidBefore = currentBid;
 
     runModalLoop(*overlay, [&] {
       return done || activeIndex != indexBefore ||
-             remaining.size() != remainingBefore;
+             remaining.size() != remainingBefore || currentBid != bidBefore;
     });
   }
 
