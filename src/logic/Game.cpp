@@ -26,7 +26,7 @@ Game::Game(std::vector<core::Player*> players)
     : players_(std::move(players)),
       mediator_(nullptr),
       currentPlayerId_(0),
-      state_(GameState::PRE_ROLL),
+      // state_(GameState::PRE_ROLL),
       lastDiceRoll_({0, 0}),
       turnCount_(1),
       rng_(std::random_device{}()),
@@ -91,7 +91,7 @@ void Game::initialize(int boardSize, const std::string& configPath) {
 
 void Game::startGame() {
   requireMediator();
-  state_ = GameState::PRE_ROLL;
+  // state_ = GameState::PRE_ROLL;
 }
 
 Board& Game::getBoard() { return board_; }
@@ -100,7 +100,7 @@ void Game::setMediator(InputMediator* mediator) { mediator_ = mediator; }
 
 void Game::nextTurn() {
   if (checkWinCondition()) {
-    state_ = GameState::GAME_OVER;
+    // state_ = GameState::GAME_OVER;
     return;
   }
 
@@ -122,7 +122,7 @@ void Game::nextTurn() {
   }
 
   hasExtraTurn_ = false;
-  state_ = GameState::PRE_ROLL;
+  // state_ = GameState::PRE_ROLL;
 }
 
 bool Game::checkWinCondition() const {
@@ -136,10 +136,10 @@ bool Game::checkWinCondition() const {
 }
 
 void Game::rollDice() {
-  if (state_ != GameState::PRE_ROLL && state_ != GameState::WAITING_FOR_DICE) {
-    throw InvalidStateException("rollDice",
-                                std::to_string(static_cast<int>(state_)));
-  }
+  // if (state_ != GameState::PRE_ROLL && state_ != GameState::WAITING_FOR_DICE) {
+  //   throw InvalidStateException("rollDice",
+  //                               std::to_string(static_cast<int>(state_)));
+  // }
 
   lastDiceRoll_.first = rng_.operator()() % 6 + 1;
   lastDiceRoll_.second = rng_.operator()() % 6 + 1;
@@ -211,7 +211,7 @@ void Game::stepThrough(core::Player& p, int from, int to, bool firePassed) {
 void Game::handleTileAction(core::Tile* tile) {
   if (!tile) throw InvalidMoveException("invalid tile.");
 
-  state_ = GameState::TILE_ACTION;
+  // state_ = GameState::TILE_ACTION;
   core::Player* p = getCurrentPlayer();
 
   tile->onLanded(*p, *this);
@@ -331,7 +331,7 @@ core::Player* Game::getCurrentPlayer() const {
   return players_[currentPlayerId_];
 }
 
-GameState Game::getState() const { return state_; }
+// GameState Game::getState() const { return state_; }
 
 std::pair<int, int> Game::getLastDiceRoll() const { return lastDiceRoll_; }
 int Game::getTurnCount() const { return turnCount_; }
@@ -339,10 +339,10 @@ int Game::getMaxTurn() const { return maxTurn_; }
 int Game::getJailFine() const { return jailFine_; }
 
 void Game::setDice(int d1, int d2) {
-  if (state_ != GameState::PRE_ROLL && state_ != GameState::WAITING_FOR_DICE) {
-    throw InvalidStateException("setDice",
-                                std::to_string(static_cast<int>(state_)));
-  }
+  // if (state_ != GameState::PRE_ROLL && state_ != GameState::WAITING_FOR_DICE) {
+  //   throw InvalidStateException("setDice",
+  //                               std::to_string(static_cast<int>(state_)));
+  // }
 
   const int dieOne = std::max(1, std::min(6, d1));
   const int dieTwo = std::max(1, std::min(6, d2));

@@ -24,17 +24,17 @@ class InputMediator;
 }  // namespace logic
 
 namespace logic {
-
-enum class GameState {
-  PRE_ROLL,
-  WAITING_FOR_DICE,
-  TILE_ACTION,
-  WAITING_FESTIVAL,
-  WAITING_TAX,
-  AUCTION,
-  GAME_OVER
-};
-
+//
+// enum class GameState {
+//   PRE_ROLL,
+//   WAITING_FOR_DICE,
+//   TILE_ACTION,
+//   WAITING_FESTIVAL,
+//   WAITING_TAX,
+//   AUCTION,
+//   GAME_OVER
+// };
+//
 class Game : public core::GameContext, public core::PlayerTurnContext {
  private:
   Board board_;
@@ -43,7 +43,7 @@ class Game : public core::GameContext, public core::PlayerTurnContext {
   InputMediator* mediator_;
 
   int currentPlayerId_;
-  GameState state_;
+  // GameState state_;
   std::pair<int, int> lastDiceRoll_;
   int turnCount_;
   std::mt19937 rng_;
@@ -98,7 +98,7 @@ class Game : public core::GameContext, public core::PlayerTurnContext {
   int getJailFine() const;
   int getBoardSize() const override;
   Board& getBoard();
-  GameState getState() const;
+  // GameState getState() const;
   core::Player* getCurrentPlayer() const;
   const std::vector<core::Player*>& getPlayers() const override;
 
