@@ -13,11 +13,9 @@ class GameContext;
  * @brief Skill that destroys exactly one building on a chosen opponent's
  *        Street property.
  *
- * @note Demolition removes a single house/hotel step per execution. A hotel
- *       counts as a single building step, matching `Street::demolish(1)`.
- *       repeated activations of multiple Demolition cards are required to
- *       fully clear a property. We deliberately keep one-step demolition to
- *       align with `Street::demolish` semantics owned by the property layer.
+ * @note Demolition removes a single building level per execution. Level `5`
+ *       is treated as the hotel state, so repeated activations of multiple
+ *       Demolition cards are still required to fully clear a property.
  */
 class DemolitionCard : public SkillCard {
  public:

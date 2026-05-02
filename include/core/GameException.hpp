@@ -140,7 +140,7 @@ class InvalidPropertyTypeException : public GameException {
   std::string getMessage() const override {
     return "InvalidPropertyTypeException: '" + propertyName_ +
            "' adalah tipe '" + propertyType_ +
-           "' yang tidak mendukung pembangunan rumah/hotel";
+           "' yang tidak mendukung pembangunan bangunan";
   }
 
   std::string getPropertyName() const { return propertyName_; }

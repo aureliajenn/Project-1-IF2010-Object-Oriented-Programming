@@ -32,8 +32,15 @@ SpecialTile::SpecialTile(int position, const std::string& name,
 SpecialTileType SpecialTile::getSpecialTileType() const { return specialType_; }
 
 PropertyTile::PropertyTile(int position, const std::string& name,
-                           PropertyTileType propertyType)
-    : Tile(position, name), propertyType_(propertyType) {}
+                           PropertyTileType propertyType,
+                           std::unique_ptr<Property> property)
+    : Tile(position, name),
+      property_(std::move(property)),
+      propertyType_(propertyType) {}
+
+Property& PropertyTile::getProperty() { return *property_; }
+
+const Property& PropertyTile::getProperty() const { return *property_; }
 
 TileType PropertyTile::getType() const { return TileType::PROPERTY; }
 
@@ -53,22 +60,15 @@ void PropertyTile::onLanded(Player& p, GameContext& g) {
   }
 }
 
-StreetTile::StreetTile(int position, const std::string& name, Street property)
-    : PropertyTile(position, name, PropertyTileType::STREET),
-      property_(std::move(property)) {}
-
-Property& StreetTile::getProperty() { return property_; }
-
-const Property& StreetTile::getProperty() const { return property_; }
+StreetTile::StreetTile(int position, const std::string& name,
+                       std::unique_ptr<Street> property)
+    : PropertyTile(position, name, PropertyTileType::STREET,
+                   std::move(property)) {}
 
 UtilityTile::UtilityTile(int position, const std::string& name,
-                         Utility property)
-    : PropertyTile(position, name, PropertyTileType::UTILITY),
-      property_(std::move(property)) {}
-
-Property& UtilityTile::getProperty() { return property_; }
-
-const Property& UtilityTile::getProperty() const { return property_; }
+                         std::unique_ptr<Utility> property)
+    : PropertyTile(position, name, PropertyTileType::UTILITY,
+                   std::move(property)) {}
 
 void UtilityTile::onLanded(Player& p, GameContext& g) {
   Property& property = getProperty();
@@ -82,13 +82,9 @@ void UtilityTile::onLanded(Player& p, GameContext& g) {
 }
 
 RailroadTile::RailroadTile(int position, const std::string& name,
-                           Railroad property)
-    : PropertyTile(position, name, PropertyTileType::RAILROAD),
-      property_(std::move(property)) {}
-
-Property& RailroadTile::getProperty() { return property_; }
-
-const Property& RailroadTile::getProperty() const { return property_; }
+                           std::unique_ptr<Railroad> property)
+    : PropertyTile(position, name, PropertyTileType::RAILROAD,
+                   std::move(property)) {}
 
 void RailroadTile::onLanded(Player& p, GameContext& g) {
   Property& property = getProperty();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <string>
 
 #include "core/Property.hpp"
@@ -59,12 +60,16 @@ class SpecialTile : public ActionTile {
 class PropertyTile : public Tile {
  public:
   PropertyTile(int position, const std::string& name,
-               PropertyTileType propertyType);
-  virtual Property& getProperty() = 0;
-  virtual const Property& getProperty() const = 0;
+               PropertyTileType propertyType,
+               std::unique_ptr<Property> property);
+  Property& getProperty();
+  const Property& getProperty() const;
   TileType getType() const override;
   PropertyTileType getPropertyTileType() const;
   void onLanded(Player& p, GameContext& g) override;
+
+ protected:
+  std::unique_ptr<Property> property_;
 
  private:
   PropertyTileType propertyType_;
@@ -72,34 +77,22 @@ class PropertyTile : public Tile {
 
 class StreetTile : public PropertyTile {
  public:
-  StreetTile(int position, const std::string& name, Street property);
-  Property& getProperty() override;
-  const Property& getProperty() const override;
-
- private:
-  Street property_;
+  StreetTile(int position, const std::string& name,
+             std::unique_ptr<Street> property);
 };
 
 class UtilityTile : public PropertyTile {
  public:
-  UtilityTile(int position, const std::string& name, Utility property);
-  Property& getProperty() override;
-  const Property& getProperty() const override;
+  UtilityTile(int position, const std::string& name,
+              std::unique_ptr<Utility> property);
   void onLanded(Player& p, GameContext& g) override;
-
- private:
-  Utility property_;
 };
 
 class RailroadTile : public PropertyTile {
  public:
-  RailroadTile(int position, const std::string& name, Railroad property);
-  Property& getProperty() override;
-  const Property& getProperty() const override;
+  RailroadTile(int position, const std::string& name,
+               std::unique_ptr<Railroad> property);
   void onLanded(Player& p, GameContext& g) override;
-
- private:
-  Railroad property_;
 };
 
 class GoTile : public SpecialTile {

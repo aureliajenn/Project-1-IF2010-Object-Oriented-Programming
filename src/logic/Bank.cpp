@@ -51,8 +51,8 @@ int Bank::buyProperty(core::Player& buyer, core::Property& prop) {
     throw InvalidMoveException("owned property exception");
   }
 
-  const int price = static_cast<int>(
-      static_cast<float>(prop.getPrice()) * (1.0F - buyer.getDiscountRate()));
+  const int price = static_cast<int>(static_cast<float>(prop.getPrice()) *
+                                     (1.0F - buyer.getDiscountRate()));
   if (!buyer.canAfford(price)) {
     throw InsufficientFundsException(buyer.getBalance(), price);
   }
@@ -102,7 +102,7 @@ int Bank::buildHouse(core::Player& buyer, core::Street& street) {
 }
 
 int Bank::sellHouse(core::Player& seller, core::Street& street) {
-  if (street.getHouseCount() == 0 && street.getHotelCount() == 0) {
+  if (street.getHouseCount() == 0) {
     throw InvalidMoveException("no building exception");
   }
 
@@ -122,9 +122,8 @@ int Bank::sellHouse(core::Player& seller, core::Street& street) {
 int Bank::mortgageProperty(core::Player& actor, core::Property& prop) {
   core::Player* owner = prop.getOwner();
   if (owner != &actor) {
-    throw UnauthorizedActionException(actor.getName(),
-                                      owner ? owner->getName() : "none",
-                                      prop.getName());
+    throw UnauthorizedActionException(
+        actor.getName(), owner ? owner->getName() : "none", prop.getName());
   }
   if (prop.isMortgagedStatus()) {
     throw InvalidMoveException("Properti sudah digadaikan.");
@@ -138,9 +137,8 @@ int Bank::mortgageProperty(core::Player& actor, core::Property& prop) {
 int Bank::unmortgageProperty(core::Player& actor, core::Property& prop) {
   core::Player* owner = prop.getOwner();
   if (owner != &actor) {
-    throw UnauthorizedActionException(actor.getName(),
-                                      owner ? owner->getName() : "none",
-                                      prop.getName());
+    throw UnauthorizedActionException(
+        actor.getName(), owner ? owner->getName() : "none", prop.getName());
   }
   if (!prop.isMortgagedStatus()) {
     throw InvalidMoveException("Properti tidak sedang digadaikan.");
@@ -165,7 +163,8 @@ int Bank::collectRent(core::Player& payer, core::Property& prop, int diceRoll) {
 
   int owned = 1;
   if (prop.getType() == core::PropertyTileType::RAILROAD) {
-    owned = countOwnedPropertiesOfType(*owner, core::PropertyTileType::RAILROAD);
+    owned =
+        countOwnedPropertiesOfType(*owner, core::PropertyTileType::RAILROAD);
   } else if (prop.getType() == core::PropertyTileType::UTILITY) {
     owned = countOwnedPropertiesOfType(*owner, core::PropertyTileType::UTILITY);
   }

@@ -24,7 +24,7 @@ Player::Player(std::string name, Avatar avatar)
       usedSkillThisTurn_(false),
       discountRate_(0.0F) {}
 
-    Player::~Player() = default;
+Player::~Player() = default;
 
 int Player::getNetWorth() const noexcept {
   int total = balance_;
@@ -38,7 +38,6 @@ int Player::getNetWorth() const noexcept {
     if (p->getType() == PropertyTileType::STREET) {
       auto* street = static_cast<const Street*>(p);
       total += street->getHouseCount() * street->getHouseCost();
-      total += street->getHotelCount() * street->getHotelCost();
     }
   }
   return total;
@@ -114,11 +113,11 @@ void Player::addCard(std::unique_ptr<ActionCard> card) {
 }
 
 std::unique_ptr<ActionCard> Player::removeCard(ActionCard* card) {
-  const auto it = std::find_if(
-      heldCards_.begin(), heldCards_.end(),
-      [card](const std::unique_ptr<ActionCard>& owned) {
-        return owned.get() == card;
-      });
+  const auto it =
+      std::find_if(heldCards_.begin(), heldCards_.end(),
+                   [card](const std::unique_ptr<ActionCard>& owned) {
+                     return owned.get() == card;
+                   });
   if (it != heldCards_.end()) {
     std::unique_ptr<ActionCard> removed = std::move(*it);
     heldCards_.erase(it);

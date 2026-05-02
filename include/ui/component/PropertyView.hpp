@@ -69,8 +69,8 @@ inline std::string makeCode(const std::string& name) {
       continue;
     }
     if (takeNext && std::isalpha(static_cast<unsigned char>(ch))) {
-      code.push_back(static_cast<char>(
-          std::toupper(static_cast<unsigned char>(ch))));
+      code.push_back(
+          static_cast<char>(std::toupper(static_cast<unsigned char>(ch))));
       takeNext = false;
       if (code.size() == 3) return code;
     }
@@ -79,8 +79,8 @@ inline std::string makeCode(const std::string& name) {
   if (code.empty()) {
     for (char ch : name) {
       if (std::isalnum(static_cast<unsigned char>(ch))) {
-        code.push_back(static_cast<char>(
-            std::toupper(static_cast<unsigned char>(ch))));
+        code.push_back(
+            static_cast<char>(std::toupper(static_cast<unsigned char>(ch))));
         if (code.size() == 3) break;
       }
     }
@@ -91,8 +91,9 @@ inline std::string makeCode(const std::string& name) {
 
 inline std::string utilityIconFor(const std::string& name) {
   std::string lowered = name;
-  std::transform(lowered.begin(), lowered.end(), lowered.begin(),
-                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  std::transform(
+      lowered.begin(), lowered.end(), lowered.begin(),
+      [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
   if (lowered.find("air") != std::string::npos ||
       lowered.find("water") != std::string::npos) {
@@ -114,7 +115,7 @@ inline PropertyView buildPropertyView(const core::Property& property) {
     case core::PropertyTileType::STREET: {
       const auto& street = static_cast<const core::Street&>(property);
       view.groupColor = property_view_detail::mapColor(street.getColorGroup());
-      view.houseCount = street.getHouseCount() + street.getHotelCount() * 5;
+      view.houseCount = street.getHouseCount();
       break;
     }
     case core::PropertyTileType::RAILROAD:
@@ -124,7 +125,8 @@ inline PropertyView buildPropertyView(const core::Property& property) {
     case core::PropertyTileType::UTILITY:
       view.groupColor = board::property::grey;
       view.isUtility = true;
-      view.utilityIconPath = property_view_detail::utilityIconFor(property.getName());
+      view.utilityIconPath =
+          property_view_detail::utilityIconFor(property.getName());
       break;
     default:
       break;

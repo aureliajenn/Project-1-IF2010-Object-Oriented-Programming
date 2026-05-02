@@ -8,14 +8,12 @@ namespace core {
 
 Street::Street(const std::string& name, int price, int mortgageValue,
                ColorGroup colorGroup, std::vector<int> rentValues,
-               int houseCost, int hotelCost)
+               int houseCost)
     : Property(name, price, mortgageValue),
       colorGroup_(colorGroup),
       houseCount_(0),
-      hotelCount_(0),
       rentValues_(std::move(rentValues)),
-      houseCost_(houseCost),
-      hotelCost_(hotelCost) {
+      houseCost_(houseCost) {
   if (rentValues_.size() != 6)
     throw InvalidConfigException("rentValues untuk '" + getName() + "'",
                                  "tepat 6 elemen (level 0-5)");
@@ -27,7 +25,7 @@ int Street::calculateRent([[maybe_unused]] int diceRoll,
   if (isMortgagedStatus()) return 0;
 
   int rent;
-  if (hotelCount_ > 0) {
+  if (houseCount_ >= 5) {
     rent = rentValues_[5];
   } else if (houseCount_ > 0) {
     rent = rentValues_[houseCount_];
@@ -43,25 +41,15 @@ int Street::calculateRent([[maybe_unused]] int diceRoll,
 PropertyTileType Street::getType() const { return PropertyTileType::STREET; }
 
 void Street::build() {
-  if (hotelCount_ > 0)
+  if (houseCount_ >= 5)
     throw InvalidMoveException("Petak '" + getName() +
                                "' sudah memiliki hotel");
 
-  if (houseCount_ < 4) {
-    ++houseCount_;
-  } else {
-    houseCount_ = 0;
-    hotelCount_ = 1;
-  }
+  ++houseCount_;
 }
 
 void Street::demolish(int n) {
   if (n <= 0) return;
-  if (hotelCount_ > 0) {
-    hotelCount_ = 0;
-    houseCount_ = 4;
-    --n;
-  }
   int toRemove = std::min(n, houseCount_);
   houseCount_ -= toRemove;
 }
@@ -69,23 +57,15 @@ void Street::demolish(int n) {
 void Street::setLevel(int level) {
   if (level < 0 || level > 5)
     throw InvalidConfigException("Street level", "0-4 (rumah) atau 5 (hotel)");
-  if (level == 5) {
-    houseCount_ = 0;
-    hotelCount_ = 1;
-  } else {
-    houseCount_ = level;
-    hotelCount_ = 0;
-  }
+  houseCount_ = level;
 }
 
 bool Street::canBuild(bool hasMonopoly) const {
-  return hasMonopoly && hotelCount_ == 0;
+  return hasMonopoly && houseCount_ < 5;
 }
 
 ColorGroup Street::getColorGroup() const { return colorGroup_; }
 int Street::getHouseCount() const { return houseCount_; }
-int Street::getHotelCount() const { return hotelCount_; }
 int Street::getHouseCost() const { return houseCost_; }
-int Street::getHotelCost() const { return hotelCost_; }
 
 }  // namespace core

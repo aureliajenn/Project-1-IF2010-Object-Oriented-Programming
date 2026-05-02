@@ -69,15 +69,12 @@ class Street : public Property {
  private:
   ColorGroup colorGroup_;
   int houseCount_;
-  int hotelCount_;
   std::vector<int> rentValues_;
   int houseCost_;
-  int hotelCost_;
 
  public:
   Street(const std::string& name, int price, int mortgageValue,
-         ColorGroup colorGroup, std::vector<int> rentValues, int houseCost,
-         int hotelCost);
+         ColorGroup colorGroup, std::vector<int> rentValues, int houseCost);
   int calculateRent(int diceRoll, int ownedSameType,
                     bool hasMonopoly) const override;
   PropertyTileType getType() const override;
@@ -91,9 +88,7 @@ class Street : public Property {
 
   ColorGroup getColorGroup() const;
   int getHouseCount() const;
-  int getHotelCount() const;
   int getHouseCost() const;
-  int getHotelCost() const;
 };
 
 class Railroad : public Property {

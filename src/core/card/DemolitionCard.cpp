@@ -53,7 +53,7 @@ void DemolitionCard::execute(Player& player, GameContext& ctx) {
     return;
   }
   auto* street = static_cast<Street*>(prop);
-  if (street->getHouseCount() == 0 && street->getHotelCount() == 0) {
+  if (street->getHouseCount() == 0) {
     ctx.logEvent(data::LogAction::SPECIAL_CARD_USE, player, 0);
     return;
   }
