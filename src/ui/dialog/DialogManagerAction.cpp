@@ -52,7 +52,7 @@ std::pair<int, int> DialogManager::promptDiceOverride() {
         "-", font_, sf::Vector2f{d.x + x, d.y + spinnerY},
         sf::Vector2f{spinnerButtonWidth, layout::dialog::buttonHeight},
         spinnerStyle, [&value, &outputLabel]() {
-          value = std::max(1, value - 1);
+            value--; 
           if (outputLabel) outputLabel->setText(std::to_string(value));
         });
 
@@ -73,6 +73,7 @@ std::pair<int, int> DialogManager::promptDiceOverride() {
                      d.y + spinnerY},
         sf::Vector2f{spinnerButtonWidth, layout::dialog::buttonHeight},
         spinnerStyle, [&value, &outputLabel]() {
+        value++;
           if (outputLabel) outputLabel->setText(std::to_string(value));
         });
 

@@ -100,12 +100,14 @@ void Game::setMediator(InputMediator* mediator) { mediator_ = mediator; }
 
 void Game::nextTurn() {
   if (checkWinCondition()) {
-    // state_ = GameState::GAME_OVER;
     return;
   }
 
-  tickFestivalEffects();
+    // core::Player* p = getCurrentPlayer();
 
+
+  tickFestivalEffects();
+    
   if (!hasExtraTurn_) {
     doubles_ = 0;
 
@@ -114,6 +116,7 @@ void Game::nextTurn() {
       if (currentPlayerId_ == 0) {
         turnCount_++;
       }
+
     } while (players_[currentPlayerId_]->isBankrupted());
   }
 
@@ -165,10 +168,19 @@ void Game::rollDice() {
 
 void Game::moveCurrentPlayer() {
   core::Player* p = getCurrentPlayer();
+ 
+  if (p->isInJail()) { 
+        p->incrementJailTurns(); 
 
-  if (p->isInJail()) {
-    return;
-  }
+        if (p->getJailTurns() >= 3) { 
+            p -= this->jailFine_; 
+            p->releaseFromJail(); 
+            // this->moveCurrentPlayer(); 
+        } 
+    } 
+  if (p->isInJail()){ 
+      return; 
+  } 
 
   int steps = lastDiceRoll_.first + lastDiceRoll_.second;
   int boardSize = board_.getTileCount();
@@ -344,8 +356,8 @@ void Game::setDice(int d1, int d2) {
   //                               std::to_string(static_cast<int>(state_)));
   // }
 
-  const int dieOne = std::max(1, std::min(6, d1));
-  const int dieTwo = std::max(1, std::min(6, d2));
+  const int dieOne = d1; 
+  const int dieTwo = d2;
   lastDiceRoll_ = {dieOne, dieTwo};
 
   if (dieOne == dieTwo) {

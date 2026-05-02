@@ -22,7 +22,9 @@ enum class LogAction {
   FESTIVAL_ACTIVATION,
   BANKRUPTCY,
   GAME_SAVE,
-  GAME_LOAD
+  GAME_LOAD, 
+  GO_JAIL, 
+    RELEASE_JAIL,
 };
 
 class LogEntry {

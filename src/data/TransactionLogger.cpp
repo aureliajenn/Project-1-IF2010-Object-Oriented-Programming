@@ -4,6 +4,7 @@
 #include <sstream>
 
 #include "core/GameException.hpp"
+#include "data/LogEntry.hpp"
 
 namespace data {
 namespace {
@@ -82,6 +83,10 @@ std::string actionToString(LogAction action) {
       return "GAME_SAVE";
     case LogAction::GAME_LOAD:
       return "GAME_LOAD";
+    case LogAction::GO_JAIL:
+      return "GO_JAIL"; 
+    case LogAction::RELEASE_JAIL: 
+      return "RELEASE_JAIL"; 
   }
   return "INVALID";
 }
@@ -109,6 +114,8 @@ LogAction actionFromString(const std::string& value) {
   if (value == "BANGKRUT") return LogAction::BANKRUPTCY;
   if (value == "GAME_SAVE") return LogAction::GAME_SAVE;
   if (value == "GAME_LOAD") return LogAction::GAME_LOAD;
+  if (value == "GO_JAIL") return LogAction::GO_JAIL; 
+  if (value == "RELEASE_JAIL") return LogAction::RELEASE_JAIL; 
 
   throw InvalidConfigException("log action", "known action enum string");
 }

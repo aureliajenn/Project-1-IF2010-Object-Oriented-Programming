@@ -7,6 +7,8 @@
 #include "core/Property.hpp"
 #include "core/Tiles.hpp"
 #include "core/card/Card.hpp"
+#include "data/LogEntry.hpp"
+#include "data/TransactionLogger.hpp"
 
 namespace core {
 
@@ -45,11 +47,15 @@ int Player::getNetWorth() const noexcept {
 
 bool Player::canAfford(int amount) const noexcept { return balance_ >= amount; }
 
-void Player::goToJail() { inJail_ = true; }
+void Player::goToJail() {
+    inJail_ = true; 
+    data::TransactionLogger::get().log(0, this->name_, data::LogAction::GO_JAIL, "oh kamu di penjara"); 
+}
 
 void Player::releaseFromJail() {
   inJail_ = false;
-  jailTurns_ = 0;
+  jailTurns_ = 0; 
+    data::TransactionLogger::get().log(0, this->name_, data::LogAction::RELEASE_JAIL, "kamu gak di penjara"); 
 }
 
 void Player::addProperty(Property& property) {
