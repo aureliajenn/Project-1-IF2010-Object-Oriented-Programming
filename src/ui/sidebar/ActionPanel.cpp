@@ -201,7 +201,9 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
       game_->rollDice();
       game_->moveCurrentPlayer();
       game_->nextTurn();
-    } catch (const GameException& e) {
+    }catch (const InvalidMoveException& e){ 
+        dialogManager_->selectCardToDrop(*game_->getCurrentPlayer());
+    }catch (const GameException& e) {
       if (onError_) onError_(e.getMessage());
     } catch (const std::exception& e) {
       if (onError_) onError_(e.what());
@@ -218,7 +220,9 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
       game_->setDice(d1, d2);
       game_->moveCurrentPlayer();
       game_->nextTurn();
-    } catch (const GameException& e) {
+    } catch (const InvalidMoveException& e) { 
+        dialogManager_->selectCardToDrop(*game_->getCurrentPlayer());
+    }catch (const GameException& e) {
       if (onError_) onError_(e.getMessage());
     } catch (const std::exception& e) {
       if (onError_) onError_(e.what());
@@ -226,7 +230,7 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
       if (onError_) onError_("Unknown error");
     }
   });
-
+    
   addTopButton("Gunakan Kartu", useCardStyle, [this]() {
     if (game_ == nullptr || dialogManager_ == nullptr) return;
     core::Player* current = game_->getCurrentPlayer();
@@ -240,9 +244,15 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
         std::max(0, std::min(chosenIdx, static_cast<int>(hand.size()) - 1));
     core::ActionCard* chosenCard = hand[static_cast<size_t>(chosenIdx)];
     auto owned = current->removeCard(chosenCard);
+   try{ 
     if (owned) {
       owned->execute(*current, *game_);
     }
+    }catch(const GameException& e) { 
+        if (onError_) { 
+            e.getMessage(); 
+        } 
+    } 
   });
 
   currentY += layout::actionPanel::sectionGap - layout::actionPanel::rowGap;

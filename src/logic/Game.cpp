@@ -107,10 +107,16 @@ void Game::setMediator(InputMediator* mediator) { mediator_ = mediator; }
 
 void Game::nextTurn() {
   if (checkWinCondition()) {
+      std::cout << "GAME OVER" << std::endl; 
     return;
   }
 
   // core::Player* p = getCurrentPlayer();
+
+  // std::for_each(players_.begin(), players_.end(), [this](core::Player* p) {
+  //   auto card = this->skillDeck_.draw();
+  //   p->addCard(skillDeck_.extractCard(card));
+  // });
 
   tickFestivalEffects();
 
@@ -361,7 +367,7 @@ void Game::logEvent(data::LogAction action, core::Player& p,
       prop.getName() + " value=" + std::to_string(value));
 }
 
-core::Player* Game::getCurrentPlayer() const {
+core::Player* Game::getCurrentPlayer() {
   if (players_.empty()) throw InvalidMoveException("log exception");
   return players_[currentPlayerId_];
 }

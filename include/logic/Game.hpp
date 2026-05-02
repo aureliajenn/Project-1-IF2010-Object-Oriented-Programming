@@ -99,7 +99,7 @@ class Game : public core::GameContext, public core::PlayerTurnContext {
   int getBoardSize() const override;
   Board& getBoard();
   // GameState getState() const;
-  core::Player* getCurrentPlayer() const;
+  core::Player* getCurrentPlayer() ;
   const std::vector<core::Player*>& getPlayers() const override;
 
   // Dice
