@@ -36,6 +36,9 @@ class ActionPanel : public Panel {
   void setOnQuitRequest(std::function<void()> cb) {
     onQuitRequest_ = std::move(cb);
   }
+  void setOnError(std::function<void(const std::string&)> cb) {
+    onError_ = std::move(cb);
+  }
 
   void handleEvent(sf::Event& event, sf::RenderWindow& window) override;
   void render(sf::RenderWindow& window) override;
@@ -77,6 +80,7 @@ class ActionPanel : public Panel {
   std::function<void()> onSaveRequest_;
   std::function<void()> onLoadRequest_;
   std::function<void()> onQuitRequest_;
+  std::function<void(const std::string&)> onError_;
 
   sf::FloatRect logBodyRect_{};
   sf::FloatRect logTrackRect_{};

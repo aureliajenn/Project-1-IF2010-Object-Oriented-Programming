@@ -210,7 +210,8 @@ BoardPanel::BoardPanel(int tileNum)
     : Panel({size::sideWidth, 0}, {size::boardSize, size::boardSize},
             PanelStyle(component::background, palette::black,
                        size::lineThickness)),
-      tileNum_(tileNum) {
+      tileNum_(tileNum),
+      font_(AssetsManager::get().getFont(font::primaryFamily)) {
   if (tileNum_ < minTilesPerSide || tileNum_ > maxTilesPerSide) {
     throw std::runtime_error("Invalid board configuration.");
   }
@@ -229,6 +230,7 @@ BoardPanel::BoardPanel(int tileNum)
       &AssetsManager::get().getTexture(avatarPathFor(core::Avatar::CHATGPT));
 
   setup();
+  setupErrorOverlay();
 }
 
 void BoardPanel::setTileCount(int tileNum) {
@@ -294,6 +296,44 @@ void BoardPanel::populateTiles(const logic::Board& gameBoard) {
 
     panel->setOnSelected(onTileSelected_);
     addChild(std::move(panel));
+  }
+
+  setupErrorOverlay();
+}
+
+void BoardPanel::setupErrorOverlay() {
+  const float panelW = 3.5f * size::multiplier;
+  const float panelH = 0.9f * size::multiplier;
+  const float px = position_.x + (size_.x - panelW) * 0.5f;
+  const float py = position_.y + (size_.y - panelH) * 0.5f;
+
+  auto panel = std::make_unique<Panel>(
+      sf::Vector2f{px, py}, sf::Vector2f{panelW, panelH},
+      PanelStyle(accent::darkRed, palette::white, size::lineThickness * 2.0f));
+  panel->setVisible(false);
+  errorPanel_ = panel.get();
+
+  const LabelStyle errStyle(
+      typography::buttonPrimary, palette::white, typography::regular,
+      HorizontalAlign::Center, VerticalAlign::Middle,
+      {layout::actionPanel::innerPadding, layout::actionPanel::innerPadding},
+      true, typography::logBody);
+
+  auto lbl = std::make_unique<Label>("", font_, sf::Vector2f{px, py},
+                                     sf::Vector2f{panelW, panelH}, errStyle);
+  errorLabel_ = lbl.get();
+  panel->addChild(std::move(lbl));
+
+  addChild("error-overlay", std::move(panel), Panel::Layer::Overlay);
+}
+
+void BoardPanel::setErrorMessage(const std::string& msg) {
+  if (errorPanel_ == nullptr || errorLabel_ == nullptr) return;
+  if (msg.empty()) {
+    errorPanel_->setVisible(false);
+  } else {
+    errorLabel_->setText(msg);
+    errorPanel_->setVisible(true);
   }
 }
 

@@ -12,6 +12,7 @@
 #include "core/player/COMPlayer.hpp"
 #include "core/player/GreedyCOMStrategy.hpp"
 #include "core/player/HumanPlayer.hpp"
+#include "core/player/Player.hpp"
 #include "core/player/SimpleCOMStrategy.hpp"
 #include "data/GameStateDTO.hpp"
 #include "data/SaveLoadManager.hpp"
@@ -162,6 +163,8 @@ void GameWindow::rebuildUiBindings() {
   }
 
   actionPanel_.setGameContext(game_.get(), &dialogManager_);
+  actionPanel_.setOnError(
+      [this](const std::string& msg) { boardPanel_.setErrorMessage(msg); });
   boardPanel_.populateTiles(game_->getBoard());
   boardPanel_.setPlayers(game_->getPlayers());
 

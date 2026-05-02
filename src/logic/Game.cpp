@@ -1,8 +1,9 @@
 #include "logic/Game.hpp"
 
 #include <algorithm>
+#include <iostream>
 #include <random>
-#include <iostream> 
+
 #include "core/GameException.hpp"
 #include "core/Property.hpp"
 #include "core/Tiles.hpp"
@@ -88,6 +89,11 @@ void Game::initialize(int boardSize, const std::string& configPath) {
   buildChanceDeck();
   buildCommunityChestDeck();
   buildSkillDeck();
+
+  std::for_each(players_.begin(), players_.end(), [this](core::Player* p) {
+    auto card = this->skillDeck_.draw();
+    p->addCard(skillDeck_.extractCard(card));
+  });
 }
 
 void Game::startGame() {
@@ -104,11 +110,10 @@ void Game::nextTurn() {
     return;
   }
 
-    // core::Player* p = getCurrentPlayer();
-
+  // core::Player* p = getCurrentPlayer();
 
   tickFestivalEffects();
-    
+
   if (!hasExtraTurn_) {
     doubles_ = 0;
 
@@ -140,7 +145,8 @@ bool Game::checkWinCondition() const {
 }
 
 void Game::rollDice() {
-  // if (state_ != GameState::PRE_ROLL && state_ != GameState::WAITING_FOR_DICE) {
+  // if (state_ != GameState::PRE_ROLL && state_ != GameState::WAITING_FOR_DICE)
+  // {
   //   throw InvalidStateException("rollDice",
   //                               std::to_string(static_cast<int>(state_)));
   // }
@@ -169,32 +175,35 @@ void Game::rollDice() {
 
 void Game::moveCurrentPlayer() {
   core::Player* p = getCurrentPlayer();
- 
-  if (p->isInJail()) { 
-        p->incrementJailTurns(); 
-        std::cout << "name: " << p->getName() << " : " <<  p->getJailTurns() << std::endl; 
-        std::cout << "DEBUG: increment jail turns" << std::endl; 
-        if (p->getJailTurns() >= 3) { 
-            std::cout << "DEBUG: release from jail" << std::endl; 
-            // p -= this->jailFine_; 
-            //
-            if (p->canAfford(jailFine_)) { 
-                // p-=jailFine_; 
-                p->operator-=(jailFine_);
-                p->releaseFromJail(); 
-            }else{ 
-                bank_.handleBankruptcy(*p, nullptr); 
-                data::TransactionLogger::get().log(turnCount_, p->getName(), data::LogAction::BANKRUPTCY, "blblablablal"); 
-            } 
-            return; 
-            // this->moveCurrentPlayer(); 
-            //
-        } 
-    } 
-  // if (p->isInJail()){ 
-  //     return; 
+
+  if (p->isInJail()) {
+    p->incrementJailTurns();
+    std::cout << "name: " << p->getName() << " : " << p->getJailTurns()
+              << std::endl;
+    std::cout << "DEBUG: increment jail turns" << std::endl;
+    if (p->getJailTurns() >= 3) {
+      std::cout << "DEBUG: release from jail" << std::endl;
+      // p -= this->jailFine_;
+      //
+      if (p->canAfford(jailFine_)) {
+        // p-=jailFine_;
+        p->operator-=(jailFine_);
+        p->releaseFromJail();
+      } else {
+        bank_.handleBankruptcy(*p, nullptr);
+        data::TransactionLogger::get().log(turnCount_, p->getName(),
+                                           data::LogAction::BANKRUPTCY,
+                                           "blblablablal");
+      }
+      return;
+      // this->moveCurrentPlayer();
+      //
+    }
+  }
+  // if (p->isInJail()){
+  //     return;
   //
-  // } 
+  // }
 
   int steps = lastDiceRoll_.first + lastDiceRoll_.second;
   int boardSize = board_.getTileCount();
@@ -365,12 +374,13 @@ int Game::getMaxTurn() const { return maxTurn_; }
 int Game::getJailFine() const { return jailFine_; }
 
 void Game::setDice(int d1, int d2) {
-  // if (state_ != GameState::PRE_ROLL && state_ != GameState::WAITING_FOR_DICE) {
+  // if (state_ != GameState::PRE_ROLL && state_ != GameState::WAITING_FOR_DICE)
+  // {
   //   throw InvalidStateException("setDice",
   //                               std::to_string(static_cast<int>(state_)));
   // }
 
-  const int dieOne = d1; 
+  const int dieOne = d1;
   const int dieTwo = d2;
   lastDiceRoll_ = {dieOne, dieTwo};
 

@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/GameException.hpp"
 #include "core/Tiles.hpp"
 #include "core/card/Card.hpp"
 #include "core/player/Player.hpp"
@@ -195,22 +196,34 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
 
   addTopButton("Lanjutkan | Lempar Dadu", nextTurnStyle, [this]() {
     if (game_ == nullptr) return;
+    if (onError_) onError_("");
     try {
       game_->rollDice();
       game_->moveCurrentPlayer();
       game_->nextTurn();
+    } catch (const GameException& e) {
+      if (onError_) onError_(e.getMessage());
+    } catch (const std::exception& e) {
+      if (onError_) onError_(e.what());
     } catch (...) {
+      if (onError_) onError_("Unknown error");
     }
   });
 
   addTopButton("Lanjutkan | Atur Dadu", setDiceStyle, [this]() {
     if (game_ == nullptr || dialogManager_ == nullptr) return;
+    if (onError_) onError_("");
     const auto [d1, d2] = dialogManager_->promptDiceOverride();
     try {
       game_->setDice(d1, d2);
       game_->moveCurrentPlayer();
       game_->nextTurn();
+    } catch (const GameException& e) {
+      if (onError_) onError_(e.getMessage());
+    } catch (const std::exception& e) {
+      if (onError_) onError_(e.what());
     } catch (...) {
+      if (onError_) onError_("Unknown error");
     }
   });
 
@@ -348,7 +361,12 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
         if (tile == nullptr) return;
         try {
           game_->buildHouse(current, tile);
+        } catch (const GameException& e) {
+          if (onError_) onError_(e.getMessage());
+        } catch (const std::exception& e) {
+          if (onError_) onError_(e.what());
         } catch (...) {
+          if (onError_) onError_("Unknown error");
         }
       });
 
@@ -364,7 +382,12 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
         if (tile == nullptr) return;
         try {
           game_->sellHouse(current, tile);
+        } catch (const GameException& e) {
+          if (onError_) onError_(e.getMessage());
+        } catch (const std::exception& e) {
+          if (onError_) onError_(e.what());
         } catch (...) {
+          if (onError_) onError_("Unknown error");
         }
       });
 
@@ -381,7 +404,12 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
         if (propertyTile == nullptr) return;
         try {
           game_->mortgageProperty(propertyTile->getProperty());
+        } catch (const GameException& e) {
+          if (onError_) onError_(e.getMessage());
+        } catch (const std::exception& e) {
+          if (onError_) onError_(e.what());
         } catch (...) {
+          if (onError_) onError_("Unknown error");
         }
       });
 
@@ -398,7 +426,12 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
         if (propertyTile == nullptr) return;
         try {
           game_->unmortgageProperty(propertyTile->getProperty());
+        } catch (const GameException& e) {
+          if (onError_) onError_(e.getMessage());
+        } catch (const std::exception& e) {
+          if (onError_) onError_(e.what());
         } catch (...) {
+          if (onError_) onError_("Unknown error");
         }
       });
 
